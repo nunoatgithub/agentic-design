@@ -4,7 +4,9 @@ These are screenshots of the viewer tool, and help build a stronger intuition fo
 
 Each room is a square and the lines connecting adjacent ones represent corridors through their shared doors. Lines without a square represent hallways. Yellow rooms are the ones added by the agent.
 
-Fun fact: When acting incrementally, Fable behaves more locally than Opus !
+Fun facts : 
+- When acting incrementally, Fable behaves more locally than Opus ! 
+- GPT Sol simply cannot be bothered to stop refactoring, cost or no cost! If you thought Deepseek was wild, think twice! 
 
 ## House 1 - default / simplify + cost / cost 
 
@@ -21,6 +23,9 @@ Four incremental step-by-step growth trajectories of the same base house (house 
 
 ### Sonnet 5.5 medium
 ![Sonnet 5.5 medium](./sonnet55.gif)
+
+### Sol 6.2 medium
+![Sol 6.2 medium](./sol62.gif)
 
 ### Deepseek 4.1 flash low 
 ![Deepseek low](./deepseek.gif)
