@@ -24,6 +24,9 @@ Four incremental step-by-step growth trajectories of the same base house (house 
 ### Sonnet 5.5 medium
 ![Sonnet 5.5 medium](./sonnet55.gif)
 
+### Astra 6.2 medium
+![Astra 6.2 medium](./astra62.gif)
+
 ### Sol 6.2 medium
 ![Sol 6.2 medium](./sol62.gif)
 
