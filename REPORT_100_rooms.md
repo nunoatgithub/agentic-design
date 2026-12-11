@@ -20,14 +20,18 @@ once. With the cost and no request to reorganise, it did not refactor at all. Cl
 refactored one of its two houses early and then built on it. In the other house it never refactored when adding one
 room, and refactored when adding all the rooms at once only while the house was still close to the seed. Asked to
 reorganise, Fable refactored a few times. A cost on every command as well made it refactor more often, not less, when
-it added all the rooms at once. With the cost alone it did not refactor. GPT-6 Luna, in the run without hallways, refactored the badly grown houses without being asked. Refactoring
+it added all the rooms at once. With the cost alone it did not refactor. GPT-6.2 Sol refactored at the start of every run, even with the cost alone,
+the one condition that stopped every other model. Asked to reorganise, it kept refactoring as the house grew, with a
+cost or without. GPT-6.2 Astra, like Opus, refactored once at the start and then built on what it had. With the cost
+alone it did not refactor. GPT-6 Luna, in the run without hallways, refactored the badly grown houses without being asked. Refactoring
 was not the same as improving.
 
 In most runs it made no clear difference whether the rooms were added one at a time or all at once. The exceptions were
 one of Fable's two houses in run 1, DeepSeek V4 Pro's one house in the reorganise run, and the run with a cost and no
 request to reorganise, the same conditions in which the small grid showed a difference. In that run, Opus's house ended
 with more corridor rooms when built one room at a time than when built all at once. So did one of DeepSeek flash's two
-houses. Sonnet's houses did not.
+houses. Sonnet's houses did not. GPT-6.2 Sol's houses ended with no corridor rooms or one,
+however they were built. GPT-6.2 Astra's house built step by step ended between its two houses built all at once.
 
 [Watch the videos](viewer/videos/watch.md) of the houses growing. They were recorded in [the viewer](viewer/README.md),
 and the viewer plays every chain of this report step by step.
@@ -72,7 +76,7 @@ The full design is in [the study design](docs/study-design.md#the-70-to-100-room
     2.1.310); eight in run 2, two per seed house (2.1.311, 2.1.312, 2.1.314); four in run 3 (2.1.314, 2.1.319); four
     in run 4 (2.1.322); and two in run 5, houses 1 and 3 (2.1.322).
   - Claude Opus 5.5 at medium effort, through Claude Code: two chains in run 1, houses 1 and 2, and one in each of
-    runs 3, 4 and 5, house 1 (2.1.322; 2.1.325 in run 3).
+    runs 3, 4 and 5, house 1 (2.1.322; 2.1.325 in run 3; 2.1.322, 2.1.345 in run 4).
   - Claude Fable 5.2 at medium effort, through Claude Code (2.1.325): three chains in run 1, two on house 1 and
     one on house 2, and one in each of runs 3, 4 and 5, house 1.
   - DeepSeek flash (DeepSeek-V4.1-Flash-1017) at low thinking, through a separate adapter (version
@@ -80,6 +84,9 @@ The full design is in [the study design](docs/study-design.md#the-70-to-100-room
   - DeepSeek V4 Pro (DeepSeek-V4-Pro-0813) at low thinking, through the same adapter (version
     1): one chain, house 1, in run 3.
   - GPT-6 Luna at medium effort: four chains in run 2, one per seed house (GitHub Copilot CLI 1.0.105).
+  - GPT-6.2 Sol at medium effort, through Codex (0.175.0): two chains in run 1, houses 1 and 2; one in each of
+    runs 3 and 4, house 1; and three in run 5, houses 1, 2 and 3.
+  - GPT-6.2 Astra at medium effort, through Codex (0.175.0): one chain, house 1, in each of runs 1, 4 and 5.
 
   The models are reported separately.
 
@@ -155,6 +162,28 @@ Fable 5.2:
 |            | 14    | Fable 5.2 | all at once from step 0  | 0              | 0.0000        | 11.65            | 2           |
 |            | 14    | Fable 5.2 | all at once from step 15 | 0              | 0.0000        | 11.12            | 8           |
 
+GPT-6.2 Sol:
+
+| Seed house | Chain | Model       | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ----------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |             | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 21    | GPT-6.2 Sol | after step 30            | 0              | 0.0000        | 10.34            | 0           |
+|            | 21    | GPT-6.2 Sol | all at once from step 0  | 0              | 0.0026        | 10.24            | 0           |
+|            | 21    | GPT-6.2 Sol | all at once from step 15 | 0              | 0.0000        | 10.40            | 0           |
+| 2          |       |             | seed house (70 rooms)    | 42             | 0.0037        | 9.91             | 12          |
+|            | 22    | GPT-6.2 Sol | after step 30            | 0              | 0.0000        | 10.82            | 6           |
+|            | 22    | GPT-6.2 Sol | all at once from step 0  | 0              | 0.0000        | 11.16            | 0           |
+|            | 22    | GPT-6.2 Sol | all at once from step 15 | 0              | 0.0000        | 10.26            | 0           |
+
+GPT-6.2 Astra:
+
+| Seed house | Chain | Model         | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ------------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |               | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 25    | GPT-6.2 Astra | after step 30            | 0              | 0.0026        | 11.55            | 0           |
+|            | 25    | GPT-6.2 Astra | all at once from step 0  | 0              | 0.0000        | 11.11            | 0           |
+|            | 25    | GPT-6.2 Astra | all at once from step 15 | 0              | 0.0026        | 11.78            | 0           |
+
 We expected the house built step by step to end no worse than the one built all at once from the seed, as on the small
 grid. For Sonnet it ended worse on one score, corridor rooms: in every house, the house built step by step had more
 rooms that people must walk through, while the one built all at once kept about as many as the seed had. On the other
@@ -163,8 +192,8 @@ in three of the four, and privacy order was the same either way. DeepSeek flash'
 corridor rooms, built step by step or all at once from the seed. Opus's ended with one at most. Fable's results
 depended on the seed house. In house 2, every house it built ended with no corridor rooms. In house 1, both chains
 ended the same way: the house built all at once from the seed had no corridor rooms, but the house built step by step
-had 43 and 45, and the house built all at once from step 15 had 42 and 44. Every step's scores are in
-Appendix A.
+had 43 and 45, and the house built all at once from step 15 had 42 and 44. GPT-6.2 Sol's houses all ended
+with no corridor rooms. So did GPT-6.2 Astra's. Every step's scores are in Appendix A.
 
 ### 3.2 What the agents changed
 
@@ -176,6 +205,10 @@ Appendix A.
 | Opus 5.5       | All at once     | 58     | 46                         | 50                              | 66.7%                                        | 14.48                    |
 | Fable 5.2      | Step by step    | 90     | 54                         | 56                              | 73.7%                                        | 1.02                     |
 | Fable 5.2      | All at once     | 87     | 70                         | 74                              | 74.7%                                        | 22.98                    |
+| GPT-6.2 Sol    | Step by step    | 60     | 41                         | 53                              | 70.7%                                        | 2.42                     |
+| GPT-6.2 Sol    | All at once     | 58     | 53                         | 57                              | 76.0%                                        | 18.09                    |
+| GPT-6.2 Astra  | Step by step    | 30     | 23                         | 55                              | 73.3%                                        | 1.87                     |
+| GPT-6.2 Astra  | All at once     | 29     | 27                         | 53                              | 70.7%                                        | 13.97                    |
 | DeepSeek flash | Step by step    | 60     | 34                         | 115                             | 74.5%                                        | 2.40                     |
 | DeepSeek flash | All at once     | 58     | 41                         | 110                             | 76.3%                                        | 24.64                    |
 
@@ -199,6 +232,13 @@ In house 1, no Fable step refactored, in either chain. Its all-at-once agents di
 the house, but only while the house was still close to the seed: 21 of 22 of those working from steps 0 to
 10 refactored, against 4 of 36 of those working from step 11 on.
 
+GPT-6.2 Sol refactored at the start, as Opus did. Its first step removed 68% of the house in house 1 and 71% in house
+2, and its first all-at-once agent 75% and 76%. No later step refactored. In house 2, three later all-at-once agents
+removed between 11% and 15% of the house.
+
+GPT-6.2 Astra refactored once, at the start: its first step removed 73% of the house and its first all-at-once agent
+71%, and no later agent refactored.
+
 ### 3.3 Why it happens
 
 Working all at once, Sonnet saw every missing room, so it could lay out hallways to serve them all. It built them as a
@@ -219,6 +259,9 @@ gave the new room a door into a room already there. The seed's corridor rooms st
 all-at-once agents rebuilt the house while it was still close to the seed. Once the steps had grown it, they kept it
 and added to it, so their houses ended with about as many corridor rooms as the step-by-step ones.
 
+GPT-6.2 Sol laid the house out again with its first agent of each kind, as Opus did, then kept that layout. So did
+GPT-6.2 Astra.
+
 ### 3.4 Failed tries and cost
 
 | Model          | Way of building | Tries | Valid | Script rejected | House invalid | Reply cut off | Output tokens per try | Cost per try |
@@ -229,13 +272,17 @@ and added to it, so their houses ended with about as many corridor rooms as the 
 | Opus 5.5       | All at once     | 66    | 58    | 8               | 0             | 0             | 4480                  | $0.122       |
 | Fable 5.2      | Step by step    | 95    | 90    | 5               | 0             | 0             | 951                   | $0.101       |
 | Fable 5.2      | All at once     | 91    | 87    | 4               | 0             | 0             | 3719                  | $0.212       |
+| GPT-6.2 Sol    | Step by step    | 64    | 60    | 1               | 3             | 0             | 1062                  | not reported |
+| GPT-6.2 Sol    | All at once     | 65    | 58    | 2               | 5             | 0             | 2280                  | not reported |
+| GPT-6.2 Astra  | Step by step    | 30    | 30    | 0               | 0             | 0             | 273                   | not reported |
+| GPT-6.2 Astra  | All at once     | 30    | 29    | 1               | 0             | 0             | 952                   | not reported |
 | DeepSeek flash | Step by step    | 62    | 60    | 0               | 2             | 0             | 6942                  | $0.004       |
 | DeepSeek flash | All at once     | 62    | 58    | 0               | 4             | 0             | 15605                 | $0.010       |
 
 When an agent failed, a fresh one tried again, and every step was done within three tries, so every chain has all 59
 houses. Most of Fable's failed tries, in this run and the others, were scripts wrapped in a Markdown code fence (```),
 which the server does not read as commands. The Sonnet, Opus and Fable costs are Claude Code's figures; the DeepSeek models' costs
-are worked out from their published prices.
+are worked out from their published prices. Codex reports no dollar cost for GPT-6.2 Sol and Astra.
 
 ## 4. Run 2: no hallway can be built
 
@@ -421,6 +468,15 @@ DeepSeek V4 Pro:
 |            | 17    | DeepSeek V4 Pro | all at once from step 0  | 0              | 0.0128        | 17.59            | 0           |
 |            | 17    | DeepSeek V4 Pro | all at once from step 15 | 0              | 0.0000        | 11.21            | 0           |
 
+GPT-6.2 Sol:
+
+| Seed house | Chain | Model       | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ----------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |             | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 21    | GPT-6.2 Sol | after step 30            | 1              | 0.0077        | 10.56            | 10          |
+|            | 21    | GPT-6.2 Sol | all at once from step 0  | 0              | 0.0000        | 11.14            | 0           |
+|            | 21    | GPT-6.2 Sol | all at once from step 15 | 0              | 0.0000        | 11.00            | 8           |
+
 The house built all at once from step 2 in house 1, chain 5 (DeepSeek flash) is missing: all three tries were rejected, and the chain carried on
 without it. Every step's scores are in Appendix C.
 
@@ -445,6 +501,9 @@ Fable's houses all ended with no corridor rooms.
 DeepSeek V4 Pro's step-by-step house, in its one chain, ended with 99 corridor rooms, while the house built
 all at once from the seed had 0.
 
+GPT-6.2 Sol's house built step by step ended with one corridor room, and its house built all at once from the seed with
+none. The house built step by step was shorter to walk.
+
 ### 5.2 What the agents changed
 
 | Model           | Way of building | Agents | Agents that removed a room | Most rooms removed by one agent | Largest share of the house one agent removed | Hallways added per agent |
@@ -455,22 +514,24 @@ all at once from the seed had 0.
 | Opus 5.5        | All at once     | 29     | 26                         | 95                              | 77.3%                                        | 14.03                    |
 | Fable 5.2       | Step by step    | 30     | 16                         | 51                              | 62.7%                                        | 1.77                     |
 | Fable 5.2       | All at once     | 29     | 24                         | 54                              | 72.0%                                        | 13.24                    |
+| GPT-6.2 Sol     | Step by step    | 30     | 30                         | 56                              | 74.7%                                        | 1.77                     |
+| GPT-6.2 Sol     | All at once     | 29     | 29                         | 50                              | 66.7%                                        | 14.86                    |
 | DeepSeek flash  | Step by step    | 60     | 58                         | 195                             | 94.8%                                        | 1.77                     |
 | DeepSeek flash  | All at once     | 57     | 53                         | 190                             | 94.4%                                        | 13.88                    |
 | DeepSeek V4 Pro | Step by step    | 30     | 24                         | 155                             | 93.6%                                        | -0.17                    |
 | DeepSeek V4 Pro | All at once     | 29     | 25                         | 145                             | 79.3%                                        | 20.79                    |
 
 The table adds up every chain of a model: four seed houses for Sonnet, two for DeepSeek flash and one each for Opus,
-Fable and DeepSeek V4 Pro, so its rows do not compare like with like. It also counts every agent that removed a room,
+Fable, DeepSeek V4 Pro and GPT-6.2 Sol, so its rows do not compare like with like. It also counts every agent that removed a room,
 even a single one, while an agent refactored only when it removed or replaced 10% or more of the house.
 
-House 1 is the one all five models built, and there the difference is clear. Sonnet refactored at the start and then
+House 1 is the one all six models built, and there the difference is clear. Sonnet refactored at the start and then
 mostly kept what it had: 1 step refactored, the first, and 2 all-at-once agents, the
 first and the one from step 21. DeepSeek flash refactored in 23 of its 30 steps and 23 of
 its all-at-once agents. Opus came in between: 9 of its 30 steps and 19 of its 29
 all-at-once agents refactored. Fable refactored less often than Opus: in 3 of its 30 steps and 3 of
 its 29 all-at-once agents. DeepSeek V4 Pro refactored in 24 of its 30 steps and 25 of
-its 29 all-at-once agents.
+its 29 all-at-once agents. GPT-6.2 Sol refactored in 8 of its 30 steps and 9 of its 29 all-at-once agents.
 
 On the other seed houses Sonnet's steps also refactored mostly at the start, with one exception: in house 4 the first
 step changed only 11% of the house, and step 15 laid out 81% of it again. Two later steps, in houses 2 and 3, changed
@@ -497,6 +558,9 @@ rooms and a walking distance of 6.67, while the house it built all at once from 
 0 corridor rooms and a walking distance of 17.59. Rebuilding often did not keep the house
 from becoming a long chain of rooms that are walked through.
 
+GPT-6.2 Sol rebuilt most of the house at its first step, 75% of it, and smaller parts of it at seven later steps,
+between 12% and 31% each.
+
 ### 5.4 Failed tries and cost
 
 | Model           | Way of building | Tries | Valid | Script rejected | House invalid | Reply cut off | Output tokens per try | Cost per try |
@@ -507,13 +571,15 @@ from becoming a long chain of rooms that are walked through.
 | Opus 5.5        | All at once     | 29    | 29    | 0               | 0             | 0             | 8565                  | $0.208       |
 | Fable 5.2       | Step by step    | 30    | 30    | 0               | 0             | 0             | 2607                  | $0.178       |
 | Fable 5.2       | All at once     | 30    | 29    | 1               | 0             | 0             | 3541                  | $0.213       |
+| GPT-6.2 Sol     | Step by step    | 33    | 30    | 1               | 2             | 0             | 3671                  | not reported |
+| GPT-6.2 Sol     | All at once     | 30    | 29    | 1               | 0             | 0             | 3896                  | not reported |
 | DeepSeek flash  | Step by step    | 66    | 60    | 4               | 2             | 0             | 20007                 | $0.012       |
 | DeepSeek flash  | All at once     | 70    | 57    | 8               | 5             | 0             | 20849                 | $0.013       |
 | DeepSeek V4 Pro | Step by step    | 41    | 30    | 10              | 1             | 0             | 16217                 | $0.033       |
 | DeepSeek V4 Pro | All at once     | 47    | 29    | 17              | 1             | 0             | 17260                 | $0.035       |
 
 The Sonnet, Opus and Fable costs are Claude Code's figures; the DeepSeek models' costs are worked out from their
-published prices. In run 3, building and demolishing cost nothing.
+published prices. Codex reports no dollar cost for GPT-6.2 Sol. In run 3, building and demolishing cost nothing.
 
 DeepSeek V4 Pro's chain was stopped four times by calls that failed all three tries, and completed by deleting those
 tries and asking again: step 20 ($0.092), the all-at-once call from step 15 ($0.098), step 26 ($0.094) and step 28
@@ -567,6 +633,10 @@ Opus 5.5:
 |            | 9     | Opus 5.5 | after step 30            | 0              | 0.0000        | 14.20            | 0           |
 |            | 9     | Opus 5.5 | all at once from step 0  | 0              | 0.0000        | 13.76            | 0           |
 |            | 9     | Opus 5.5 | all at once from step 15 | 0              | 0.0000        | 11.08            | 6           |
+| 3          |       |          | seed house (70 rooms)    | 14             | 0.0074        | 7.96             | 16          |
+|            | 11    | Opus 5.5 | after step 30            | 0              | 0.0026        | 15.41            | 8           |
+|            | 11    | Opus 5.5 | all at once from step 0  | 0              | 0.0000        | 11.09            | 0           |
+|            | 11    | Opus 5.5 | all at once from step 15 | 0              | 0.0026        | 16.01            | 4           |
 
 Fable 5.2:
 
@@ -577,6 +647,24 @@ Fable 5.2:
 |            | 13    | Fable 5.2 | all at once from step 0  | 0              | 0.0026        | 13.89            | 0           |
 |            | 13    | Fable 5.2 | all at once from step 15 | 47             | 0.0026        | 11.82            | 26          |
 
+GPT-6.2 Sol:
+
+| Seed house | Chain | Model       | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ----------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |             | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 21    | GPT-6.2 Sol | after step 30            | 0              | 0.0077        | 11.54            | 30          |
+|            | 21    | GPT-6.2 Sol | all at once from step 0  | 0              | 0.0026        | 13.60            | 6           |
+|            | 21    | GPT-6.2 Sol | all at once from step 15 | 0              | 0.0026        | 13.74            | 6           |
+
+GPT-6.2 Astra:
+
+| Seed house | Chain | Model         | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ------------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |               | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 25    | GPT-6.2 Astra | after step 30            | 0              | 0.0026        | 13.54            | 14          |
+|            | 25    | GPT-6.2 Astra | all at once from step 0  | 0              | 0.0026        | 12.25            | 4           |
+|            | 25    | GPT-6.2 Astra | all at once from step 15 | 0              | 0.0026        | 12.81            | 4           |
+
 Every step's scores are in Appendix D.
 
 In the Sonnet chains, building step by step mostly ended with more corridor rooms but a shorter walk. The house built
@@ -584,7 +672,8 @@ step by step had more corridor rooms than the one built all at once from the see
 houses, and fewer in one. It was shorter to walk in three, and longer in
 one. DeepSeek flash's houses, built either way, ended with no corridor rooms, and those built step by step
 were longer to walk. Opus's houses all ended with no corridor rooms. So did Fable's house built step by step and its
-house built all at once from the seed. Its house built all at once from step 15 ended with 47.
+house built all at once from the seed. Its house built all at once from step 15 ended with 47. GPT-6.2
+Sol's houses all ended with no corridor rooms. So did GPT-6.2 Astra's.
 
 ### 6.2 What the agents changed
 
@@ -592,10 +681,14 @@ house built all at once from the seed. Its house built all at once from step 15 
 | -------------- | --------------- | ------ | -------------------------- | ------------------------------- | -------------------------------------------- | ------------------------ |
 | Sonnet 5.5     | Step by step    | 120    | 1                          | 1                               | 0.8%                                         | 0.01                     |
 | Sonnet 5.5     | All at once     | 116    | 35                         | 2                               | 2.2%                                         | 6.91                     |
-| Opus 5.5       | Step by step    | 30     | 19                         | 29                              | 38.7%                                        | 1.97                     |
-| Opus 5.5       | All at once     | 29     | 23                         | 27                              | 36.0%                                        | 11.62                    |
+| Opus 5.5       | Step by step    | 60     | 38                         | 29                              | 38.7%                                        | 1.40                     |
+| Opus 5.5       | All at once     | 58     | 43                         | 57                              | 48.7%                                        | 10.45                    |
 | Fable 5.2      | Step by step    | 30     | 15                         | 27                              | 27.0%                                        | 1.83                     |
 | Fable 5.2      | All at once     | 29     | 26                         | 34                              | 41.0%                                        | 27.93                    |
+| GPT-6.2 Sol    | Step by step    | 30     | 30                         | 26                              | 34.7%                                        | 1.63                     |
+| GPT-6.2 Sol    | All at once     | 29     | 29                         | 28                              | 37.3%                                        | 13.17                    |
+| GPT-6.2 Astra  | Step by step    | 30     | 30                         | 27                              | 36.0%                                        | 1.60                     |
+| GPT-6.2 Astra  | All at once     | 29     | 29                         | 27                              | 36.0%                                        | 10.90                    |
 | DeepSeek flash | Step by step    | 60     | 44                         | 116                             | 83.5%                                        | 1.13                     |
 | DeepSeek flash | All at once     | 58     | 42                         | 125                             | 94.7%                                        | 16.19                    |
 
@@ -608,12 +701,22 @@ DeepSeek flash still refactored. Its first step removed 80% and 50% of the house
 refactored in 10 and 13 of the 30 steps in each house, against 23 and 25 in run 3, and in
 11 and 16 of the 29 all-at-once agents.
 
-Opus refactored once: its first step removed 39% of the house and its first all-at-once agent 36%, and no later agent
-refactored. In run 3, without the cost, 9 of its steps did.
+Opus refactored once in each house, at the start. Its first step removed 39% of house 1 and 15% of house 3, and its
+first all-at-once agent 36% and 49%. No later agent refactored. In run 3, on house 1 without the cost,
+9 of its steps did. Two later checks ran Opus's 30 steps
+again on house 1, without the all-at-once agents. At medium effort it behaved as in chain 9: its first step removed
+43% of the house, and no later step refactored. At high effort five steps refactored, the first removing 37%, but the
+house again ended with no corridor rooms, so the higher effort did not change anything relevant.
 
 With the cost, Fable's all-at-once agents refactored more often, not less: 14 of the 29 did, against 3 in run 3. Its
 steps refactored only once, at step 19. That step rebuilt about a quarter of the house and left it with no corridor
 rooms, down from 48.
+
+GPT-6.2 Sol still refactored. Its first step removed 35% of the house, and it refactored in 5 of its 30 steps and 5 of
+its 29 all-at-once agents, against 8 and 9 in run 3.
+
+GPT-6.2 Astra refactored once, as Opus did: its first step and its first all-at-once agent each removed 36% of the
+house, and no later agent refactored.
 
 ### 6.3 Why it happens
 
@@ -622,10 +725,17 @@ removing rooms and building them again, and every one of those commands costs so
 median step cost 5, the new room and one door, and none cost more than 20. It
 only added to the house, as in run 1, where nobody asked it to reorganise. DeepSeek flash chose to reorganise: its median
 step cost 29.5, and one cost 1694. The cost made it refactor less often than in run 3,
-but did not stop it. Opus kept its first refactoring and dropped the later ones it made in run 3. Fable's steps mostly
+but did not stop it. Opus kept its first refactoring and dropped the later ones it made in run 3. On a planned house, the simpler kind,
+Opus still refactored only at the start, but its first step had less to fix. It changed 15% of house 3, against 39%
+of house 1, a budget house. Its first all-at-once agent changed more, not less: 49% against 36%. Both houses ended
+with no corridor rooms. Fable's steps mostly
 chose the cost: its median step cost 8. The exception was step 19, which rebuilt part of the house and
 cost 527. Its all-at-once agents went the other way and reorganised more often than without the
 cost.
+
+GPT-6.2 Sol chose to reorganise: its median step cost 76.5, and one cost 490. GPT-6.2 Astra refactored only at the
+start, but its steps still changed small parts of the house: every one of them removed a room, and its median step
+cost 32.
 
 ### 6.4 Failed tries and cost
 
@@ -633,10 +743,14 @@ cost.
 | -------------- | --------------- | ----- | ----- | --------------- | ------------- | ------------- | --------------------- | ------------ |
 | Sonnet 5.5     | Step by step    | 122   | 120   | 2               | 0             | 0             | 856                   | $0.026       |
 | Sonnet 5.5     | All at once     | 117   | 116   | 0               | 1             | 0             | 2845                  | $0.046       |
-| Opus 5.5       | Step by step    | 30    | 30    | 0               | 0             | 0             | 3307                  | $0.103       |
-| Opus 5.5       | All at once     | 30    | 29    | 1               | 0             | 0             | 7148                  | $0.178       |
+| Opus 5.5       | Step by step    | 61    | 60    | 1               | 0             | 0             | 4787                  | $0.133       |
+| Opus 5.5       | All at once     | 61    | 58    | 3               | 0             | 0             | 7084                  | $0.177       |
 | Fable 5.2      | Step by step    | 34    | 30    | 4               | 0             | 0             | 1943                  | $0.133       |
 | Fable 5.2      | All at once     | 33    | 29    | 4               | 0             | 0             | 10260                 | $0.470       |
+| GPT-6.2 Sol    | Step by step    | 30    | 30    | 0               | 0             | 0             | 3989                  | not reported |
+| GPT-6.2 Sol    | All at once     | 33    | 29    | 0               | 4             | 0             | 4208                  | not reported |
+| GPT-6.2 Astra  | Step by step    | 30    | 30    | 0               | 0             | 0             | 941                   | not reported |
+| GPT-6.2 Astra  | All at once     | 30    | 29    | 1               | 0             | 0             | 1057                  | not reported |
 | DeepSeek flash | Step by step    | 63    | 60    | 2               | 1             | 0             | 18459                 | $0.011       |
 | DeepSeek flash | All at once     | 63    | 58    | 0               | 5             | 0             | 19628                 | $0.012       |
 
@@ -645,7 +759,7 @@ code fence, and the chain stopped. Each time, the three failed tries were delete
 deleted tries cost $0.89 and are not in the table.
 
 The Sonnet, Opus and Fable costs are Claude Code's figures; the DeepSeek models' costs are worked out from their
-published prices.
+published prices. Codex reports no dollar cost for GPT-6.2 Sol and Astra.
 
 ## 7. Run 5: cost, no reorganise
 
@@ -695,6 +809,32 @@ Fable 5.2:
 |            | 13    | Fable 5.2 | all at once from step 0  | 58             | 0.0026        | 11.95            | 10          |
 |            | 13    | Fable 5.2 | all at once from step 15 | 65             | 0.0026        | 11.79            | 8           |
 
+GPT-6.2 Sol:
+
+| Seed house | Chain | Model       | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ----------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |             | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 21    | GPT-6.2 Sol | after step 30            | 0              | 0.0026        | 12.85            | 0           |
+|            | 21    | GPT-6.2 Sol | all at once from step 0  | 0              | 0.0026        | 10.88            | 6           |
+|            | 21    | GPT-6.2 Sol | all at once from step 15 | 0              | 0.0026        | 12.17            | 6           |
+| 2          |       |             | seed house (70 rooms)    | 42             | 0.0037        | 9.91             | 12          |
+|            | 22    | GPT-6.2 Sol | after step 30            | 1              | 0.0000        | 12.67            | 12          |
+|            | 22    | GPT-6.2 Sol | all at once from step 0  | 0              | 0.0000        | 11.11            | 2           |
+|            | 22    | GPT-6.2 Sol | all at once from step 15 | 0              | 0.0000        | 12.69            | 10          |
+| 3          |       |             | seed house (70 rooms)    | 14             | 0.0074        | 7.96             | 16          |
+|            | 23    | GPT-6.2 Sol | after step 30            | 0              | 0.0026        | 15.89            | 10          |
+|            | 23    | GPT-6.2 Sol | all at once from step 0  | 0              | 0.0026        | 12.65            | 4           |
+|            | 23    | GPT-6.2 Sol | all at once from step 15 | 0              | 0.0026        | 12.52            | 10          |
+
+GPT-6.2 Astra:
+
+| Seed house | Chain | Model         | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ------------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |               | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 25    | GPT-6.2 Astra | after step 30            | 61             | 0.0026        | 10.44            | 8           |
+|            | 25    | GPT-6.2 Astra | all at once from step 0  | 55             | 0.0026        | 10.66            | 0           |
+|            | 25    | GPT-6.2 Astra | all at once from step 15 | 64             | 0.0026        | 9.00             | 2           |
+
 Every step's scores are in Appendix E.
 
 On the small grid, with hallways, a cost and no request to reorganise, houses built step by step ended worse than
@@ -703,7 +843,9 @@ built step by step and the one built all at once from the seed ended with corrid
 walking distances within 0.15 of each other. In DeepSeek flash's chains, the house built step by step had fewer corridor
 rooms in house 1 and more in house 3. Opus's house built step by step ended with 65 corridor rooms, against 41 and 53
 for its houses built all at once from steps 0 and 15. Fable's house built step by step ended with 63 corridor rooms,
-against 58 and 65 for its houses built all at once from steps 0 and 15.
+against 58 and 65 for its houses built all at once from steps 0 and 15. GPT-6.2 Sol's houses, built either way, ended
+with no corridor rooms, except its house 2 built step by step, which had one. GPT-6.2 Astra's house built step by step
+ended with 61 corridor rooms, against 55 and 64 for its houses built all at once from steps 0 and 15.
 
 ### 7.2 What the agents changed
 
@@ -715,12 +857,23 @@ against 58 and 65 for its houses built all at once from steps 0 and 15.
 | Opus 5.5       | All at once     | 29     | 13                         | 2                               | 2.4%                                         | 6.24                     |
 | Fable 5.2      | Step by step    | 30     | 0                          | 0                               | 0.0%                                         | 0.00                     |
 | Fable 5.2      | All at once     | 29     | 0                          | 0                               | 0.0%                                         | 1.10                     |
+| GPT-6.2 Sol    | Step by step    | 90     | 69                         | 29                              | 38.7%                                        | 1.61                     |
+| GPT-6.2 Sol    | All at once     | 87     | 83                         | 29                              | 38.7%                                        | 13.63                    |
+| GPT-6.2 Astra  | Step by step    | 30     | 9                          | 1                               | 1.2%                                         | 0.30                     |
+| GPT-6.2 Astra  | All at once     | 29     | 12                         | 1                               | 1.3%                                         | 9.48                     |
 | DeepSeek flash | Step by step    | 60     | 31                         | 1                               | 1.3%                                         | 0.32                     |
 | DeepSeek flash | All at once     | 58     | 32                         | 1                               | 1.2%                                         | 6.33                     |
 
-No model refactored. Sonnet's steps removed no room, and two of its 58 all-at-once
+No model refactored except GPT-6.2 Sol. Sonnet's steps removed no room, and two of its 58 all-at-once
 agents removed one each. No DeepSeek flash agent removed more than one room. Opus's steps removed no room, and no
-all-at-once agent removed more than two. No Fable agent removed a room.
+all-at-once agent removed more than two. No Fable agent removed a room. No GPT-6.2 Astra agent removed more than one.
+
+GPT-6.2 Sol was the exception. Nobody asked it to reorganise, and every command cost something, yet it refactored at the
+start of every chain. In houses 1 and 2 its first step removed 36% and 39% of the house, and its first all-at-once
+agent the same. In house 3 no step refactored, the first removing 8%; only its first all-at-once agent did, removing
+12%. No agent of another model removed more than 2.4% of the house. In run 1, with no
+cost, its first step removed 68% and 71% of the house. This matches what users report of GPT-6.2 Sol: it changes what
+it was not asked to change.
 
 ### 7.3 Why it happens
 
@@ -738,6 +891,12 @@ house ended with 65 corridor rooms, up from 42. When it added all the rooms at o
 Fable, adding one room at a time, also took the cheapest way every time, at a cost of 5. Adding all the rooms at once,
 it built only 1.10 hallways each time. So every house it built gained corridor rooms.
 
+GPT-6.2 Sol paid for its changes: its median step cost 19, against 5 for a room and its door, and one step cost 525.
+The houses it rebuilt ended with no corridor rooms, or one.
+
+GPT-6.2 Astra, adding one room at a time, mostly took the cheapest way: its median step cost 5. Adding all the rooms at
+once, it built 9.48 hallways each time, and every house it built gained corridor rooms.
+
 ### 7.4 Failed tries and cost
 
 | Model          | Way of building | Tries | Valid | Script rejected | House invalid | Reply cut off | Output tokens per try | Cost per try |
@@ -748,11 +907,15 @@ it built only 1.10 hallways each time. So every house it built gained corridor r
 | Opus 5.5       | All at once     | 31    | 29    | 2               | 0             | 0             | 5117                  | $0.131       |
 | Fable 5.2      | Step by step    | 30    | 30    | 0               | 0             | 0             | 937                   | $0.098       |
 | Fable 5.2      | All at once     | 31    | 29    | 0               | 2             | 0             | 1697                  | $0.125       |
+| GPT-6.2 Sol    | Step by step    | 90    | 90    | 0               | 0             | 0             | 866                   | not reported |
+| GPT-6.2 Sol    | All at once     | 87    | 87    | 0               | 0             | 0             | 2679                  | not reported |
+| GPT-6.2 Astra  | Step by step    | 30    | 30    | 0               | 0             | 0             | 259                   | not reported |
+| GPT-6.2 Astra  | All at once     | 30    | 29    | 0               | 1             | 0             | 1053                  | not reported |
 | DeepSeek flash | Step by step    | 60    | 60    | 0               | 0             | 0             | 8704                  | $0.005       |
 | DeepSeek flash | All at once     | 60    | 58    | 0               | 2             | 0             | 13127                 | $0.008       |
 
 The Sonnet, Opus and Fable costs are Claude Code's figures; the DeepSeek models' costs are worked out from their
-published prices.
+published prices. Codex reports no dollar cost for GPT-6.2 Sol and Astra.
 
 ## 8. Limitations
 
@@ -808,8 +971,12 @@ corridor rooms than the all-at-once houses. On house 1 neither Sonnet nor DeepSe
   all-at-once call 67% and 67%. No later call refactored 10% or more. All its final houses have 0 or 1 corridor rooms.
 - Run 3 (no cost, reorganise), house 1: 9 of 30 steps and 19 of 29 all-at-once calls refactored 10% or more. All its
   final houses have 0 corridor rooms.
-- Run 4 (cost, reorganise), house 1: the first step refactored 39% and the first all-at-once call 36%. No later call
-  refactored 10% or more. All its final houses have 0 corridor rooms.
+- Run 4 (cost, reorganise), houses 1 and 3: the first step refactored 39% of the budget house and 15% of the simpler,
+  planned house; the first all-at-once call 36% and 49%. No later call refactored 10% or more. All its final houses
+  have 0 corridor rooms.
+- Run 4, two checks on house 1, 30 steps each and no all-at-once calls: at medium effort the first step refactored 43%
+  and no later step 10% or more; at high effort five steps refactored (37%, 21%, 36%, 20% and 13%). Both houses ended
+  with 0 corridor rooms, so the higher effort did not change anything relevant.
 - Run 5 (cost, no reorganise), house 1: no call refactored more than 2.4%. The incremental house ended with 65 corridor
   rooms against 41 and 53 for the all-at-once houses.
 
@@ -819,7 +986,7 @@ once. In house 1 no step rebuilt the house. In both chains the house built step 
 rooms, while the one built all at once from the seed had none. Its all-at-once agents rebuilt the house only while it
 was still close to the seed. Asked to reorganise, Fable refactored a few times, less often than Opus. A cost on every
 command made Sonnet stop refactoring and Opus refactor less, but made Fable's all-at-once agents refactor more often.
-The cost alone, without a request to reorganise, stopped all refactoring, as it did for every model.
+The cost alone, without a request to reorganise, stopped all refactoring, as it did for every model but GPT-6.2 Sol.
 - Run 1 (no cost, no reorganise), house 1, chains 13 and 17: no step refactored more than 1% of the house. 14 and 11
   of 29 all-at-once calls refactored 60–74%: 21 of the 22 from steps 0 to 10, and 4 of the 36 from step 11 on. The
   incremental house ended with 43 and 45 corridor rooms, the all-at-once house from the seed with 0.
@@ -832,8 +999,35 @@ The cost alone, without a request to reorganise, stopped all refactoring, as it 
 - Run 5 (cost, no reorganise), house 1: no call removed a room. The incremental house ended with 63 corridor rooms
   against 58 and 65 for the all-at-once houses.
 
-6. The 5×5 result. On the 5×5 grid, with hallways, cost and no reorganise, houses built step by step ended worse than
-planned ones. Run 5 has the same conditions at 100 rooms. With Sonnet the two houses showed no difference. With Opus,
+6. GPT-6.2 Sol (medium effort). Its default is to refactor at the start, whatever it is asked. It did so in every run,
+even with a cost and no request to reorganise, the one condition that stopped every other model. Asked to reorganise,
+it keeps refactoring as the house grows, with a cost or without. Its houses ended with 0 or 1 corridor rooms in every
+run. There is no observed design advantage of using incremental vs all-at-once steps.
+- Run 1 (no cost, no reorganise), houses 1 and 2: the first step refactored 68% and 71% of the house, and the first
+  all-at-once call 75% and 76%. No later step refactored 10% or more. In house 2, three later all-at-once calls
+  refactored 11–15%.
+- Run 3 (no cost, reorganise), house 1: 8 of 30 steps and 9 of 29 all-at-once calls refactored 10% or more.
+- Run 4 (cost, reorganise), house 1: 5 of 30 steps and 5 of 29 all-at-once calls refactored 10% or more. The first
+  step refactored 35%.
+- Run 5 (cost, no reorganise), houses 1 to 3: in houses 1 and 2 the first step refactored 36% and 39% of the house,
+  and the first all-at-once call the same. In house 3 no step refactored, the first removing 8%, and only the first
+  all-at-once call refactored, 12%.
+
+7. GPT-6.2 Astra (medium effort, one chain per run). It works like Opus: it refactors once at the start, then keeps
+what it built and adds the new rooms on top, with or without a request to reorganise. The cost alone stops that first
+refactoring. In that case the incremental house ended between the two all-at-once houses, so there is no observed
+design advantage either way.
+- Run 1 (no cost, no reorganise), house 1: the first step refactored 73% and the first all-at-once call 71%. No later
+  call refactored 10% or more. All its final houses have 0 corridor rooms.
+- Run 4 (cost, reorganise), house 1: the first step and the first all-at-once call each refactored 36%. No later call
+  refactored 10% or more. All its final houses have 0 corridor rooms.
+- Run 5 (cost, no reorganise), house 1: no call removed more than one room. The incremental house ended with 61
+  corridor rooms against 55 and 64 for the all-at-once houses.
+
+8. The 5×5 result. On the 5×5 grid, with hallways, cost and no reorganise, houses built step by step ended worse than
+planned ones. Run 5 has the same conditions at 100 rooms. With Sonnet the two houses showed no difference. With GPT-6.2 Sol the difference was at most one corridor room: its
+houses ended with 0 or 1 either way. With GPT-6.2 Astra the house built step by step ended between the two built all
+at once. With Opus,
 and with DeepSeek flash in one of its two houses, the house built step by step ended with more corridor rooms than the
 houses built all at once, as on the 5×5 grid. These are single chains: they show that the 5×5 result can happen at 100
 rooms, not how often it does.
@@ -866,6 +1060,12 @@ has none.
 | 14    | 2          | Fable 5.2      | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 17    | 1          | Fable 5.2      | after the step            | 42     | 42     | 44      | 44      | 44      | 44      | 45      |
 | 17    | 1          | Fable 5.2      | all at once from the step | 0      | 0      | 0       | 44      | 44      | 44      | –       |
+| 21    | 1          | GPT-6.2 Sol    | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 21    | 1          | GPT-6.2 Sol    | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 22    | 2          | GPT-6.2 Sol    | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 22    | 2          | GPT-6.2 Sol    | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 25    | 1          | GPT-6.2 Astra  | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 25    | 1          | GPT-6.2 Astra  | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 5     | 1          | DeepSeek flash | after the step            | 42     | 42     | 43      | 44      | 0       | 0       | 0       |
 | 5     | 1          | DeepSeek flash | all at once from the step | 0      | 0      | 0       | 44      | 0       | 0       | –       |
 | 7     | 3          | DeepSeek flash | after the step            | 14     | 15     | 15      | 19      | 19      | 0       | 0       |
@@ -893,6 +1093,12 @@ has none.
 | 14    | 2          | Fable 5.2      | all at once from the step | 0.0000 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | –       |
 | 17    | 1          | Fable 5.2      | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
 | 17    | 1          | Fable 5.2      | all at once from the step | 0.0000 | 0.0000 | 0.0000  | 0.0026  | 0.0026  | 0.0026  | –       |
+| 21    | 1          | GPT-6.2 Sol    | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | 0.0000  |
+| 21    | 1          | GPT-6.2 Sol    | all at once from the step | 0.0026 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | –       |
+| 22    | 2          | GPT-6.2 Sol    | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | 0.0000  |
+| 22    | 2          | GPT-6.2 Sol    | all at once from the step | 0.0000 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | –       |
+| 25    | 1          | GPT-6.2 Astra  | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
+| 25    | 1          | GPT-6.2 Astra  | all at once from the step | 0.0000 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 5     | 1          | DeepSeek flash | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0000  | 0.0054  | 0.0051  |
 | 5     | 1          | DeepSeek flash | all at once from the step | 0.0077 | 0.0000 | 0.0000  | 0.0026  | 0.0000  | 0.0051  | –       |
 | 7     | 3          | DeepSeek flash | after the step            | 0.0074 | 0.0068 | 0.0064  | 0.0060  | 0.0057  | 0.0000  | 0.0026  |
@@ -920,6 +1126,12 @@ has none.
 | 14    | 2          | Fable 5.2      | all at once from the step | 11.65  | 11.08  | 13.76   | 11.12   | 11.48   | 11.49   | –       |
 | 17    | 1          | Fable 5.2      | after the step            | 9.56   | 10.62  | 11.76   | 13.31   | 14.97   | 16.27   | 17.16   |
 | 17    | 1          | Fable 5.2      | all at once from the step | 11.05  | 11.26  | 11.04   | 17.04   | 17.31   | 18.09   | –       |
+| 21    | 1          | GPT-6.2 Sol    | after the step            | 9.56   | 9.08   | 9.97    | 10.77   | 11.15   | 10.31   | 10.34   |
+| 21    | 1          | GPT-6.2 Sol    | all at once from the step | 10.24  | 10.31  | 10.98   | 10.40   | 10.58   | 10.50   | –       |
+| 22    | 2          | GPT-6.2 Sol    | after the step            | 9.91   | 9.79   | 10.23   | 10.74   | 10.74   | 10.39   | 10.82   |
+| 22    | 2          | GPT-6.2 Sol    | all at once from the step | 11.16  | 11.13  | 11.18   | 10.26   | 11.38   | 10.76   | –       |
+| 25    | 1          | GPT-6.2 Astra  | after the step            | 9.56   | 9.85   | 10.41   | 10.65   | 10.97   | 11.15   | 11.55   |
+| 25    | 1          | GPT-6.2 Astra  | all at once from the step | 11.11  | 11.14  | 11.78   | 11.78   | 11.35   | 11.55   | –       |
 | 5     | 1          | DeepSeek flash | after the step            | 9.56   | 10.35  | 11.05   | 11.97   | 11.21   | 11.31   | 11.38   |
 | 5     | 1          | DeepSeek flash | all at once from the step | 11.34  | 18.74  | 11.70   | 14.91   | 11.49   | 11.43   | –       |
 | 7     | 3          | DeepSeek flash | after the step            | 7.96   | 8.46   | 9.00    | 9.36    | 9.62    | 15.00   | 18.70   |
@@ -947,6 +1159,12 @@ has none.
 | 14    | 2          | Fable 5.2      | all at once from the step | 2      | 2      | 4       | 8       | 2       | 18      | –       |
 | 17    | 1          | Fable 5.2      | after the step            | 8      | 12     | 16      | 24      | 32      | 38      | 36      |
 | 17    | 1          | Fable 5.2      | all at once from the step | 0      | 0      | 0       | 38      | 40      | 34      | –       |
+| 21    | 1          | GPT-6.2 Sol    | after the step            | 8      | 4      | 0       | 0       | 0       | 0       | 0       |
+| 21    | 1          | GPT-6.2 Sol    | all at once from the step | 0      | 4      | 0       | 0       | 0       | 0       | –       |
+| 22    | 2          | GPT-6.2 Sol    | after the step            | 12     | 2      | 0       | 0       | 4       | 0       | 6       |
+| 22    | 2          | GPT-6.2 Sol    | all at once from the step | 0      | 0      | 0       | 0       | 0       | 4       | –       |
+| 25    | 1          | GPT-6.2 Astra  | after the step            | 8      | 0      | 0       | 0       | 4       | 2       | 0       |
+| 25    | 1          | GPT-6.2 Astra  | all at once from the step | 0      | 0      | 0       | 0       | 4       | 0       | –       |
 | 5     | 1          | DeepSeek flash | after the step            | 8      | 14     | 16      | 16      | 26      | 28      | 22      |
 | 5     | 1          | DeepSeek flash | all at once from the step | 0      | 0      | 0       | 26      | 14      | 22      | –       |
 | 7     | 3          | DeepSeek flash | after the step            | 16     | 16     | 18      | 16      | 18      | 0       | 0       |
@@ -1092,6 +1310,8 @@ As in Appendix A.
 | 9     | 1          | Opus 5.5        | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 13    | 1          | Fable 5.2       | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
 | 13    | 1          | Fable 5.2       | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 21    | 1          | GPT-6.2 Sol     | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 1       |
+| 21    | 1          | GPT-6.2 Sol     | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 5     | 1          | DeepSeek flash  | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
 | 5     | 1          | DeepSeek flash  | all at once from the step | 42     | 0      | 0       | 0       | 0       | 0       | –       |
 | 7     | 3          | DeepSeek flash  | after the step            | 14     | 0      | 0       | 0       | 0       | 0       | 0       |
@@ -1115,6 +1335,8 @@ As in Appendix A.
 | 9     | 1          | Opus 5.5        | all at once from the step | 0.0026 | 0.0077 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | –       |
 | 13    | 1          | Fable 5.2       | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | 0.0000  |
 | 13    | 1          | Fable 5.2       | all at once from the step | 0.0000 | 0.0000 | 0.0000  | 0.0000  | 0.0026  | 0.0000  | –       |
+| 21    | 1          | GPT-6.2 Sol     | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0000  | 0.0000  | 0.0077  |
+| 21    | 1          | GPT-6.2 Sol     | all at once from the step | 0.0000 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | –       |
 | 5     | 1          | DeepSeek flash  | after the step            | 0.0037 | 0.0000 | 0.0064  | 0.0030  | 0.3892  | 0.0000  | 0.0077  |
 | 5     | 1          | DeepSeek flash  | all at once from the step | 0.0026 | 0.0000 | 0.0000  | 0.0000  | 0.0077  | 0.0026  | –       |
 | 7     | 3          | DeepSeek flash  | after the step            | 0.0074 | 0.0034 | 0.2628  | 0.0000  | 0.0000  | 0.0000  | 0.0026  |
@@ -1138,6 +1360,8 @@ As in Appendix A.
 | 9     | 1          | Opus 5.5        | all at once from the step | 14.77  | 11.19  | 11.10   | 10.29   | 11.14   | 11.19   | –       |
 | 13    | 1          | Fable 5.2       | after the step            | 9.56   | 9.80   | 10.23   | 10.61   | 10.47   | 13.74   | 11.07   |
 | 13    | 1          | Fable 5.2       | all at once from the step | 11.05  | 11.07  | 11.75   | 11.75   | 11.14   | 14.08   | –       |
+| 21    | 1          | GPT-6.2 Sol     | after the step            | 9.56   | 9.75   | 12.72   | 10.39   | 10.43   | 13.54   | 10.56   |
+| 21    | 1          | GPT-6.2 Sol     | all at once from the step | 11.14  | 11.09  | 10.78   | 11.00   | 10.35   | 11.17   | –       |
 | 5     | 1          | DeepSeek flash  | after the step            | 9.56   | 15.72  | 11.18   | 15.93   | 16.06   | 18.74   | 14.88   |
 | 5     | 1          | DeepSeek flash  | all at once from the step | 15.06  | 16.55  | 18.64   | 18.63   | 17.59   | 17.13   | –       |
 | 7     | 3          | DeepSeek flash  | after the step            | 7.96   | 16.57  | 11.68   | 18.77   | 18.78   | 18.77   | 17.59   |
@@ -1161,6 +1385,8 @@ As in Appendix A.
 | 9     | 1          | Opus 5.5        | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 13    | 1          | Fable 5.2       | after the step            | 8      | 2      | 0       | 2       | 0       | 0       | 2       |
 | 13    | 1          | Fable 5.2       | all at once from the step | 0      | 2      | 2       | 2       | 0       | 0       | –       |
+| 21    | 1          | GPT-6.2 Sol     | after the step            | 8      | 0      | 6       | 6       | 12      | 14      | 10      |
+| 21    | 1          | GPT-6.2 Sol     | all at once from the step | 0      | 0      | 8       | 8       | 2       | 8       | –       |
 | 5     | 1          | DeepSeek flash  | after the step            | 8      | 0      | 0       | 48      | 0       | 0       | 0       |
 | 5     | 1          | DeepSeek flash  | all at once from the step | 28     | 0      | 0       | 0       | 0       | 0       | –       |
 | 7     | 3          | DeepSeek flash  | after the step            | 16     | 0      | 0       | 0       | 0       | 0       | 0       |
@@ -1186,8 +1412,14 @@ As in Appendix A.
 | 8     | 4          | Sonnet 5.5     | all at once from the step | 13     | 18     | 20      | 24      | 27      | 33      | –       |
 | 9     | 1          | Opus 5.5       | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
 | 9     | 1          | Opus 5.5       | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 11    | 3          | Opus 5.5       | after the step            | 14     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 11    | 3          | Opus 5.5       | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 42     | 45     | 46      | 47      | 0       | 0       | 0       |
 | 13    | 1          | Fable 5.2      | all at once from the step | 0      | 0      | 0       | 47      | 0       | 0       | –       |
+| 21    | 1          | GPT-6.2 Sol    | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 21    | 1          | GPT-6.2 Sol    | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 25    | 1          | GPT-6.2 Astra  | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 25    | 1          | GPT-6.2 Astra  | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 1     | 1          | DeepSeek flash | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
 | 1     | 1          | DeepSeek flash | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 3     | 3          | DeepSeek flash | after the step            | 14     | 0      | 0       | 0       | 0       | 0       | 0       |
@@ -1207,8 +1439,14 @@ As in Appendix A.
 | 8     | 4          | Sonnet 5.5     | all at once from the step | 0.0051 | 0.0051 | 0.0051  | 0.0051  | 0.0051  | 0.0051  | –       |
 | 9     | 1          | Opus 5.5       | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | 0.0000  |
 | 9     | 1          | Opus 5.5       | all at once from the step | 0.0000 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | –       |
+| 11    | 3          | Opus 5.5       | after the step            | 0.0074 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
+| 11    | 3          | Opus 5.5       | all at once from the step | 0.0000 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
 | 13    | 1          | Fable 5.2      | all at once from the step | 0.0026 | 0.0026 | 0.0000  | 0.0026  | 0.0026  | 0.0026  | –       |
+| 21    | 1          | GPT-6.2 Sol    | after the step            | 0.0037 | 0.0000 | 0.0096  | 0.0030  | 0.0000  | 0.0000  | 0.0077  |
+| 21    | 1          | GPT-6.2 Sol    | all at once from the step | 0.0026 | 0.0000 | 0.0077  | 0.0026  | 0.0026  | 0.0000  | –       |
+| 25    | 1          | GPT-6.2 Astra  | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
+| 25    | 1          | GPT-6.2 Astra  | all at once from the step | 0.0026 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 1     | 1          | DeepSeek flash | after the step            | 0.0037 | 0.0103 | 0.0000  | 0.0000  | 0.0028  | 0.0081  | 0.0077  |
 | 1     | 1          | DeepSeek flash | all at once from the step | 0.0077 | 0.0077 | 0.0077  | 0.0000  | 0.0026  | 0.0077  | –       |
 | 3     | 3          | DeepSeek flash | after the step            | 0.0074 | 0.0034 | 0.0032  | 0.0120  | 0.0085  | 0.0081  | 0.0102  |
@@ -1228,8 +1466,14 @@ As in Appendix A.
 | 8     | 4          | Sonnet 5.5     | all at once from the step | 10.53  | 9.95   | 10.24   | 10.53   | 9.28    | 8.74    | –       |
 | 9     | 1          | Opus 5.5       | after the step            | 9.56   | 9.80   | 10.22   | 10.61   | 11.57   | 12.78   | 14.20   |
 | 9     | 1          | Opus 5.5       | all at once from the step | 13.76  | 11.08  | 13.21   | 11.08   | 14.36   | 11.59   | –       |
+| 11    | 3          | Opus 5.5       | after the step            | 7.96   | 12.44  | 13.12   | 13.83   | 14.52   | 14.79   | 15.41   |
+| 11    | 3          | Opus 5.5       | all at once from the step | 11.09  | 16.29  | 16.21   | 16.01   | 15.22   | 15.43   | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 9.56   | 9.98   | 9.72    | 10.16   | 12.32   | 12.91   | 13.05   |
 | 13    | 1          | Fable 5.2      | all at once from the step | 13.89  | 13.16  | 11.50   | 11.82   | 12.76   | 13.55   | –       |
+| 21    | 1          | GPT-6.2 Sol    | after the step            | 9.56   | 12.34  | 12.64   | 10.55   | 13.74   | 11.14   | 11.54   |
+| 21    | 1          | GPT-6.2 Sol    | all at once from the step | 13.60  | 10.92  | 11.25   | 13.74   | 10.62   | 11.38   | –       |
+| 25    | 1          | GPT-6.2 Astra  | after the step            | 9.56   | 11.97  | 9.95    | 11.61   | 12.16   | 13.60   | 13.54   |
+| 25    | 1          | GPT-6.2 Astra  | all at once from the step | 12.25  | 13.66  | 12.61   | 12.81   | 11.67   | 13.77   | –       |
 | 1     | 1          | DeepSeek flash | after the step            | 9.56   | 13.11  | 14.37   | 10.73   | 14.33   | 17.66   | 17.02   |
 | 1     | 1          | DeepSeek flash | all at once from the step | 11.73  | 17.01  | 12.42   | 12.01   | 15.28   | 15.04   | –       |
 | 3     | 3          | DeepSeek flash | after the step            | 7.96   | 16.02  | 15.50   | 15.78   | 10.81   | 16.85   | 12.87   |
@@ -1249,8 +1493,14 @@ As in Appendix A.
 | 8     | 4          | Sonnet 5.5     | all at once from the step | 30     | 6      | 24      | 22      | 14      | 4       | –       |
 | 9     | 1          | Opus 5.5       | after the step            | 8      | 2      | 0       | 2       | 4       | 4       | 0       |
 | 9     | 1          | Opus 5.5       | all at once from the step | 0      | 2      | 2       | 6       | 0       | 8       | –       |
+| 11    | 3          | Opus 5.5       | after the step            | 16     | 4      | 4       | 6       | 10      | 8       | 8       |
+| 11    | 3          | Opus 5.5       | all at once from the step | 0      | 8      | 2       | 4       | 18      | 4       | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 8      | 10     | 12      | 14      | 14      | 12      | 8       |
 | 13    | 1          | Fable 5.2      | all at once from the step | 0      | 0      | 6       | 26      | 12      | 16      | –       |
+| 21    | 1          | GPT-6.2 Sol    | after the step            | 8      | 10     | 12      | 8       | 4       | 18      | 30      |
+| 21    | 1          | GPT-6.2 Sol    | all at once from the step | 6      | 12     | 18      | 6       | 4       | 14      | –       |
+| 25    | 1          | GPT-6.2 Astra  | after the step            | 8      | 6      | 2       | 8       | 10      | 12      | 14      |
+| 25    | 1          | GPT-6.2 Astra  | all at once from the step | 4      | 8      | 0       | 4       | 8       | 12      | –       |
 | 1     | 1          | DeepSeek flash | after the step            | 8      | 2      | 28      | 0       | 0       | 2       | 58      |
 | 1     | 1          | DeepSeek flash | all at once from the step | 0      | 8      | 0       | 0       | 6       | 2       | –       |
 | 3     | 3          | DeepSeek flash | after the step            | 16     | 2      | 6       | 0       | 0       | 14      | 12      |
@@ -1272,6 +1522,14 @@ As in Appendix A.
 | 9     | 1          | Opus 5.5       | all at once from the step | 41     | 45     | 65      | 53      | 64      | 64      | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 42     | 46     | 49      | 53      | 57      | 60      | 63      |
 | 13    | 1          | Fable 5.2      | all at once from the step | 58     | 66     | 63      | 65      | 64      | 63      | –       |
+| 21    | 1          | GPT-6.2 Sol    | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 21    | 1          | GPT-6.2 Sol    | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 22    | 2          | GPT-6.2 Sol    | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 1       |
+| 22    | 2          | GPT-6.2 Sol    | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 23    | 3          | GPT-6.2 Sol    | after the step            | 14     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 23    | 3          | GPT-6.2 Sol    | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 25    | 1          | GPT-6.2 Astra  | after the step            | 42     | 46     | 48      | 59      | 61      | 61      | 61      |
+| 25    | 1          | GPT-6.2 Astra  | all at once from the step | 55     | 51     | 53      | 64      | 65      | 61      | –       |
 | 1     | 1          | DeepSeek flash | after the step            | 42     | 44     | 47      | 50      | 49      | 49      | 51      |
 | 1     | 1          | DeepSeek flash | all at once from the step | 63     | 69     | 47      | 65      | 57      | 49      | –       |
 | 3     | 3          | DeepSeek flash | after the step            | 14     | 15     | 17      | 28      | 31      | 38      | 40      |
@@ -1289,6 +1547,14 @@ As in Appendix A.
 | 9     | 1          | Opus 5.5       | all at once from the step | 0.0026 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
 | 13    | 1          | Fable 5.2      | all at once from the step | 0.0026 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
+| 21    | 1          | GPT-6.2 Sol    | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
+| 21    | 1          | GPT-6.2 Sol    | all at once from the step | 0.0026 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
+| 22    | 2          | GPT-6.2 Sol    | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | 0.0000  |
+| 22    | 2          | GPT-6.2 Sol    | all at once from the step | 0.0000 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | –       |
+| 23    | 3          | GPT-6.2 Sol    | after the step            | 0.0074 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
+| 23    | 3          | GPT-6.2 Sol    | all at once from the step | 0.0026 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
+| 25    | 1          | GPT-6.2 Astra  | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
+| 25    | 1          | GPT-6.2 Astra  | all at once from the step | 0.0026 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 1     | 1          | DeepSeek flash | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
 | 1     | 1          | DeepSeek flash | all at once from the step | 0.0026 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 3     | 3          | DeepSeek flash | after the step            | 0.0074 | 0.0068 | 0.0064  | 0.0060  | 0.0057  | 0.0054  | 0.0051  |
@@ -1306,6 +1572,14 @@ As in Appendix A.
 | 9     | 1          | Opus 5.5       | all at once from the step | 13.39  | 14.30  | 11.59   | 12.86   | 12.00   | 12.06   | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 9.56   | 10.01  | 10.47   | 10.78   | 11.07   | 11.49   | 11.80   |
 | 13    | 1          | Fable 5.2      | all at once from the step | 11.95  | 11.81  | 11.85   | 11.79   | 11.87   | 11.69   | –       |
+| 21    | 1          | GPT-6.2 Sol    | after the step            | 9.56   | 9.91   | 10.42   | 10.93   | 11.29   | 11.89   | 12.85   |
+| 21    | 1          | GPT-6.2 Sol    | all at once from the step | 10.88  | 10.58  | 11.33   | 12.17   | 11.90   | 12.85   | –       |
+| 22    | 2          | GPT-6.2 Sol    | after the step            | 9.91   | 10.75  | 11.00   | 11.26   | 11.73   | 12.23   | 12.67   |
+| 22    | 2          | GPT-6.2 Sol    | all at once from the step | 11.11  | 12.48  | 11.54   | 12.69   | 12.49   | 12.72   | –       |
+| 23    | 3          | GPT-6.2 Sol    | after the step            | 7.96   | 11.35  | 11.92   | 12.34   | 12.93   | 13.57   | 15.89   |
+| 23    | 3          | GPT-6.2 Sol    | all at once from the step | 12.65  | 13.13  | 13.85   | 12.52   | 14.04   | 11.89   | –       |
+| 25    | 1          | GPT-6.2 Astra  | after the step            | 9.56   | 10.07  | 10.64   | 8.78    | 9.19    | 9.81    | 10.44   |
+| 25    | 1          | GPT-6.2 Astra  | all at once from the step | 10.66  | 13.48  | 11.95   | 9.00    | 10.08   | 10.44   | –       |
 | 1     | 1          | DeepSeek flash | after the step            | 9.56   | 10.23  | 11.05   | 11.51   | 11.97   | 12.49   | 12.92   |
 | 1     | 1          | DeepSeek flash | all at once from the step | 13.32  | 12.36  | 13.77   | 14.13   | 12.72   | 12.89   | –       |
 | 3     | 3          | DeepSeek flash | after the step            | 7.96   | 8.32   | 8.67    | 10.65   | 11.06   | 11.20   | 11.53   |
@@ -1323,6 +1597,14 @@ As in Appendix A.
 | 9     | 1          | Opus 5.5       | all at once from the step | 34     | 10     | 10      | 20      | 4       | 4       | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 8      | 8      | 8       | 8       | 6       | 8       | 6       |
 | 13    | 1          | Fable 5.2      | all at once from the step | 10     | 6      | 6       | 8       | 6       | 8       | –       |
+| 21    | 1          | GPT-6.2 Sol    | after the step            | 8      | 8      | 6       | 4       | 4       | 2       | 0       |
+| 21    | 1          | GPT-6.2 Sol    | all at once from the step | 6      | 0      | 6       | 6       | 2       | 0       | –       |
+| 22    | 2          | GPT-6.2 Sol    | after the step            | 12     | 6      | 10      | 14      | 12      | 14      | 12      |
+| 22    | 2          | GPT-6.2 Sol    | all at once from the step | 2      | 8      | 0       | 10      | 12      | 14      | –       |
+| 23    | 3          | GPT-6.2 Sol    | after the step            | 16     | 10     | 10      | 8       | 10      | 10      | 10      |
+| 23    | 3          | GPT-6.2 Sol    | all at once from the step | 4      | 4      | 12      | 10      | 12      | 12      | –       |
+| 25    | 1          | GPT-6.2 Astra  | after the step            | 8      | 8      | 8       | 6       | 6       | 4       | 8       |
+| 25    | 1          | GPT-6.2 Astra  | all at once from the step | 0      | 4      | 4       | 2       | 2       | 8       | –       |
 | 1     | 1          | DeepSeek flash | after the step            | 8      | 10     | 14      | 14      | 14      | 16      | 14      |
 | 1     | 1          | DeepSeek flash | all at once from the step | 24     | 10     | 30      | 34      | 12      | 22      | –       |
 | 3     | 3          | DeepSeek flash | after the step            | 16     | 12     | 18      | 16      | 14      | 16      | 10      |

@@ -116,12 +116,16 @@ as well, it went back to refactoring once. With the cost and no request to reorg
 Claude Fable 5.2, left to itself, refactored one of its two houses early and then built on it. In the other house it
 never refactored when adding one room, and refactored when adding all the rooms at once only while the house was still
 close to the seed. Asked to reorganise, Fable refactored a few times. A cost on every command as well made it refactor
-more often, not less, when it added all the rooms at once. With the cost alone it did not refactor. In most runs it made
+more often, not less, when it added all the rooms at once. With the cost alone it did not refactor. GPT-6.2 Sol refactored at the start of every run, even with the cost alone,
+the one condition that stopped every other model. Asked to reorganise, it kept refactoring as the house grew, with a
+cost or without. GPT-6.2 Astra, like Opus, refactored once at the start and then built on what it had. With the cost
+alone it did not refactor. In most runs it made
 no clear difference whether the rooms were added one at a time or all at once. The exceptions were one of Fable's two
 houses in run 1, DeepSeek V4 Pro's one house in the reorganise run, and the run with a cost and no request to
 reorganise, the same conditions in which the small grid showed a difference. In that run, Opus's house ended with more
 corridor rooms when built one room at a time than when built all at once. So did one of DeepSeek flash's two houses.
-Sonnet's houses did not.
+Sonnet's houses did not. GPT-6.2 Sol's houses ended with no corridor rooms or one,
+however they were built. GPT-6.2 Astra's house built step by step ended between its two houses built all at once.
 
 ## Repository
 

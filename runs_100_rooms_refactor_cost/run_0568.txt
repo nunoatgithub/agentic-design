@@ -1,0 +1,171 @@
+label: gpt62astra-medium-h1-c25-all06   at 2026-12-10T00:28:08+00:00   commands: 95
+
+SCRIPT
+remove room R16
+room R122 hallway B14
+door B13|B14
+room R16 bathroom A14
+door A14|B14
+remove room R60
+room R123 hallway C10
+door B10|C10
+room R60 bathroom C14
+door B14|C14
+remove room R28
+room R124 hallway D10
+door C10|D10
+door D10|E10
+room R28 bathroom B15
+door B14|B15
+remove room R63
+room R125 hallway I7
+door H7|I7
+room R63 bedroom H13
+door H12|H13
+room R126 hallway J7
+door I7|J7
+room R127 hallway K7
+door J7|K7
+room R128 hallway K6
+door K6|K7
+room R129 hallway K5
+door K5|K6
+room R130 hallway K4
+door K4|K5
+room R131 hallway K3
+door K3|K4
+room R132 hallway K2
+door K2|K3
+room R133 hallway K1
+door K1|K2
+room R134 hallway K8
+door K7|K8
+room R135 hallway K9
+door K8|K9
+room R136 hallway K10
+door K9|K10
+room R137 hallway K11
+door K10|K11
+room R138 hallway K12
+door K11|K12
+room R139 bedroom J1
+door J1|K1
+room R140 bathroom L1
+door K1|L1
+room R141 bathroom J2
+door J2|K2
+room R142 bedroom L2
+door K2|L2
+room R143 bedroom J3
+door J3|K3
+room R144 bathroom L3
+door K3|L3
+room R145 bathroom J4
+door J4|K4
+room R146 bedroom L4
+door K4|L4
+room R147 bedroom J5
+door J5|K5
+room R148 bathroom L5
+door K5|L5
+room R149 bathroom J6
+door J6|K6
+room R150 bedroom L6
+door K6|L6
+room R151 bathroom L7
+door K7|L7
+room R152 bathroom J8
+door J8|K8
+room R153 bedroom L8
+door K8|L8
+room R154 bedroom J9
+door J9|K9
+room R155 bathroom L9
+door K9|L9
+room R156 bathroom J10
+door J10|K10
+room R157 bedroom L10
+door K10|L10
+room R158 bedroom J11
+door J11|K11
+room R159 bathroom L11
+door K11|L11
+room R160 bathroom J12
+door J12|K12
+room R161 bedroom L12
+door K12|L12
+room R162 bedroom K13
+door K12|K13
+
+run_0568
+VALID
+
+      1       2       3       4       5       6       7       8       9       10      11      12      13      14      15
+  +-------+[ENTRY]+-------+-------+-------+-------+-------+-------+-------+-------+-------+-------+-------+-------+
+  |   R2  |   R1  |   R3  |  R13  |  R14  |  R20  |  R39  |  R116 |  R41  |  R46  |  R55  |  R68  |   R7  |  R16  |
+A |kitchen| living|bedroom|bedroom|  bath |  bath |  bath |  bath |  bath |  bath |bedroom|bedroom|bedroom|  bath |
+  |                       |       |       |       |       |       |       |       |       |       |       |       |
+  +-------+-[   ]-+-------+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-------+
+  |  R117 |   R5  |  R78  |  R79  |  R80  |  R81  |  R82  |  R83  |  R84  |  R85  |  R74  |  R86  |  R87  |  R122 |  R28  |
+B |bedroom|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|  bath |
+  |                                                                                                                       |
+  +-------+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-------+
+  |  R10  |  R88  |   R9  |  R15  |  R17  |  R21  |  R31  |  R49  |  R53  |  R123 |  R75  |   R6  |  R11  |  R60  |
+C |  bath |hallway|bedroom|bedroom|bedroom|bedroom|  bath |bedroom|bedroom|hallway|bedroom|  bath |bedroom|  bath |
+  |               |       |       |       |       |       |       |       |       |       |       |       |       |
+  +-------+-[   ]-+-------+-------+-------+-------+-------+-------+-------+-[   ]-+-------+-------+-------+-------+
+  |  R24  |  R89  |  R18  |  R19  |  R23  |  R25  |  R35  |  R64  |  R54  |  R124 |  R45  |  R43  |  R22  |
+D |  bath |hallway|  bath |bedroom|bedroom|bedroom|  bath |  bath |  bath |hallway|bedroom|bedroom|  bath |
+  |               |       |       |       |       |       |       |       |       |       |       |       |
+  +-------+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-------+
+  |  R118 |  R91  |  R29  |  R92  |  R93  |  R94  |  R95  |  R96  |  R97  |  R98  |  R99  |  R100 |  R101 |  R47  |
+E |  bath |hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|bedroom|
+  |                                                                                                               |
+  +-------+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-------+
+  |  R44  |  R102 |  R26  |  R33  |  R37  |  R61  |  R70  |  R51  |  R52  |  R72  |  R38  |  R30  |  R27  |
+F |  bath |hallway|  bath |  bath |  bath |bedroom|bedroom|bedroom|  bath |bedroom|bedroom|bedroom|bedroom|
+  |               |       |       |       |       |       |       |       |       |       |       |       |
+  +-------+-[   ]-+-------+-------+-------+-------+-------+-------+-------+-------+-------+-------+-------+
+  |  R59  |  R103 |  R32  |  R36  |  R62  |  R69  |  R57  |  R76  |  R73  |  R58  |  R40  |  R119 |
+G |bedroom|hallway|bedroom|bedroom|  bath |  bath |bedroom|  bath |  bath |  bath |bedroom|bedroom|
+  |                       |       |       |       |       |       |       |       |       |       |
+  +-------+-[   ]-+-------+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-------+
+  |  R71  |  R105 |  R106 |  R107 |  R108 |  R109 |  R110 |  R111 |  R112 |  R113 |  R114 |  R120 |  R63  |
+H |  bath |hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|bedroom|
+  |                                                                                                       |
+  +-------+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-------+
+          |  R66  |  R56  |  R67  |  R48  |  R50  |  R125 |   R8  |  R12  |  R34  |  R115 |  R121 |
+I         |bedroom|  bath |  bath |  bath |  bath |hallway|  bath |  bath |bedroom|bedroom|  bath |
+          |       |       |       |       |       |       |       |       |       |       |       |
+  +-------+-------+-------+-------+-------+-------+-[   ]-+-------+-------+-------+-------+-------+
+  |  R139 |  R141 |  R143 |  R145 |  R147 |  R149 |  R126 |  R152 |  R154 |  R156 |  R158 |  R160 |
+J |bedroom|  bath |bedroom|  bath |bedroom|  bath |hallway|  bath |bedroom|  bath |bedroom|  bath |
+  |       |       |       |       |       |       |       |       |       |       |       |       |
+  +-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-------+
+  |  R133 |  R132 |  R131 |  R130 |  R129 |  R128 |  R127 |  R134 |  R135 |  R136 |  R137 |  R138 |  R162 |
+K |hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|bedroom|
+  |                                                                                                       |
+  +-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-------+
+  |  R140 |  R142 |  R144 |  R146 |  R148 |  R150 |  R151 |  R153 |  R155 |  R157 |  R159 |  R161 |
+L |  bath |bedroom|  bath |bedroom|  bath |bedroom|  bath |bedroom|  bath |bedroom|  bath |bedroom|
+  |       |       |       |       |       |       |       |       |       |       |       |       |
+  +-------+-------+-------+-------+-------+-------+-------+-------+-------+-------+-------+-------+
+
+M
+
+
+
+N
+
+
+
+O
+
+
+
+corridor rooms    0
+privacy order     0.00
+walking distance  13.62
+compactness       12
+
+Legend: | - + wall   -[   ]- door   [ENTRY] entrance   --###-- window

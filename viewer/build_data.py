@@ -43,6 +43,7 @@ def parse_layout(text: str) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("runs", nargs="?", default="runs_100_rooms_no_hallways")
+
     ap.add_argument("-o", "--out", default="viewer/data.json")
     args = ap.parse_args()
     runs = Path(args.runs)

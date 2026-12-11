@@ -98,6 +98,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const TAG = /^(.+?-\w+)-h(\d+)-c(\d+)-(\w+)$/;
+const MODEL_NAMES = { gpt62sol: 'sol62', gpt62astra: 'astra62' };
 const LAST_ALL = 28, pad = k => String(k).padStart(2, '0');
 // One drawing. It grows one incremental step at a time (orange = rooms added since the seed). After each step the
 // all-at-once agent's answer for that house plays in the same drawing: removals (DESTROY), then new rooms ringed in red (BUILD).
@@ -116,8 +117,9 @@ function chainsOf(k) {
   const by = new Map();
   for (const f of data.houses[k].slice(1)) {
     const m = TAG.exec(f.tag || ''); if (!m) continue;
-    const key = `${m[1]}-c${m[3]}`;
-    if (!by.has(key)) by.set(key, `${m[1].split('-')[0]} · c${m[3]}`);
+    const key = `${m[1]}-c${m[3]}`; // medium is the default and is not named; any other effort is: opus55.high
+    const [model, effort] = m[1].split('-');
+    if (!by.has(key)) by.set(key, `${MODEL_NAMES[model] || model}${effort === 'medium' ? '' : '.' + effort} · c${m[3]}`);
   }
   return [...by.entries()].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
 }
@@ -417,10 +419,14 @@ addEventListener('message', e => {
     + (m.info.scores ? METRICS.map(([k, name, dp]) => ` · <span class="muted">${name.toLowerCase()}</span> ${(+m.info.scores[k]).toFixed(dp)}`).join('') : ''); // the four scores of the house shown
 });
 const RUNS = { 1: 'data_run1.json', 2: 'data.json', 3: 'data_run3.json', 4: 'data_run4.json', 5: 'data_run5.json' };
+const selection = new URLSearchParams(location.search);
 let runNo = 5;
-async function loadRun(r) {
+async function loadRun(r, requestedHouse, requestedChain) {
   runNo = r; data = await (await fetch(RUNS[runNo], { cache: 'no-cache' })).json();
-  house = Object.keys(data.houses)[0]; chain = chainsOf(house)[0][0];
+  const houses = Object.keys(data.houses);
+  house = houses.includes(requestedHouse) ? requestedHouse : houses[0];
+  const chains = chainsOf(house);
+  chain = chains.find(([key]) => key === requestedChain)?.[0] ?? chains[0][0];
   drawRuns(); drawHouses(); drawChains(); load();
 }
 function drawRuns() {
@@ -452,7 +458,11 @@ function drawHouses() {
     b.onclick = () => { house = k; chain = chainsOf(k)[0][0]; drawHouses(); drawChains(); load(); }; $('houses').appendChild(b);
   }
 }
-(async () => { drawMode(); await loadRun(runNo); })();
+(async () => {
+  drawMode();
+  const requestedRun = Number(selection.get('run'));
+  await loadRun(RUNS[requestedRun] ? requestedRun : runNo, selection.get('house'), selection.get('chain'));
+})();
 </script>
 </body>
 </html>

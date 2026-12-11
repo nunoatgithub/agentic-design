@@ -80,6 +80,45 @@ Each record also saves the time spent waiting for that call as `call_duration_ms
 as `chain_elapsed_ms`, with `chain_started_at` identifying its start. If a chain resumes from older records without
 timing metadata, its elapsed time is marked estimated.
 
+The 15×15 runs number chains in blocks of four. For block `k` (starting at zero), the chain number is
+`house + 4k`. Sol uses the 21–24 block and Astra uses the 25–28 block.
+
+### Codex with a ChatGPT subscription
+
+`--agent codex` uses the saved ChatGPT login from `codex login`. It defaults to `gpt-6.2-sol` at medium
+effort, starts a fresh Codex process for each prompt, and uses a temporary copy of the bundled model entry
+with its instructions and tools disabled. Records identify the harness as `codex-cli` and leave dollar cost
+unset. Codex uses the existing condition folder and its seeds. Run 4 uses chain 21 for Sol on house 1.
+
+```bash
+.venv/bin/python -m pytest -q tests/test_codex_prompt.py
+.venv/bin/python -m house.run_100_rooms --agent codex --model gpt-6.2-sol --effort medium \
+  --refactor --cost --house 1 --chain 21 --max-calls 2
+```
+
+The first command captures the request from the real CLI at a localhost mock with dummy ChatGPT credentials.
+It was verified with Codex CLI 0.175.0. Rerun it after upgrading Codex. The second command makes subscription
+calls. The cap counts retries, and repeating the command resumes from the saved chain. Omit the cap to
+finish the selected chain.
+
+For Run 4 on house 1 with GPT-6.2 Astra at medium effort, use chain 25. The runner uses the original
+seed and saves the records in `runs_100_rooms_refactor_cost`.
+
+```bash
+.venv/bin/python -u -m house.run_100_rooms --agent codex --model gpt-6.2-astra --effort medium \
+  --refactor --cost --house 1 --chain 25
+```
+
+For Run 1, use chain 21 on house 1 and chain 22 on house 2. Hallways are allowed and edits are free.
+The runner reads the seed and saves the records in `runs_100_rooms`.
+
+```bash
+.venv/bin/python -u -m house.run_100_rooms --agent codex --model gpt-6.2-sol --effort medium \
+  --house 1 --chain 21
+.venv/bin/python -u -m house.run_100_rooms --agent codex --model gpt-6.2-sol --effort medium \
+  --house 2 --chain 22
+```
+
 The no-hallways run has twelve chains, three per seed house, all in one folder: chains 1–4 and 9–12 use Sonnet 5.5,
 chains 5–8 use GPT-6 Luna. Chain number and seed-house number are separate: chain 5 and chain 9 both start from seed
 house 1. Records are told apart by the label prefix (`sonnet55`, `gpt6luna`) and the `model` field, so filter by
@@ -120,6 +159,23 @@ DeepSeek flash chains, 1 and 3, on seed houses 1 and 3:
 
 House 3 takes Sonnet chain 7 and DeepSeek flash chain 3.
 
+For Run 5 with GPT-6.2 Sol at medium effort, use chains 21–24 for houses 1–4, respectively.
+For GPT-6.2 Astra at medium effort on house 1, use chain 25.
+The runner reads the seed and saves the records in `runs_100_rooms_cost`.
+
+```bash
+.venv/bin/python -u -m house.run_100_rooms --agent codex --model gpt-6.2-sol --effort medium \
+  --cost --house 1 --chain 21
+.venv/bin/python -u -m house.run_100_rooms --agent codex --model gpt-6.2-sol --effort medium \
+  --cost --house 2 --chain 22
+.venv/bin/python -u -m house.run_100_rooms --agent codex --model gpt-6.2-sol --effort medium \
+  --cost --house 3 --chain 23
+.venv/bin/python -u -m house.run_100_rooms --agent codex --model gpt-6.2-sol --effort medium \
+  --cost --house 4 --chain 24 2>&1 | tee -a runs_100_rooms_cost/gpt62sol-medium-h4-c24.log
+.venv/bin/python -u -m house.run_100_rooms --agent codex --model gpt-6.2-astra --effort medium \
+  --cost --house 1 --chain 25
+```
+
 The DeepSeek models use the standalone DeepSeek adapter at low thinking. It posts the house prompt directly to
 DeepSeek's Anthropic-compatible API with thinking enabled at low effort, and its records carry
 `agent_cli: deepseek-api` and `effort: low`. It uses `DEEPSEEK_API_KEY` (or `ANTHROPIC_AUTH_TOKEN`) and
@@ -155,7 +211,19 @@ cost and cost-only runs, and chain 10 on seed house 2 in the hallway run:
 .venv/bin/python -m house.run_100_rooms --runs runs_100_rooms_cost --cost --model opus55 --effort medium --house 1 --chain 9
 ```
 
-House 2 in the hallway run takes chain 10.
+House 2 in the hallway run takes chain 10. A second Opus 5.5 chain on seed house 1 in the cost and reorganise run
+(run 4) takes chain 17:
+
+```
+.venv/bin/python -u -m house.run_100_rooms --refactor --cost --model opus55 --effort medium --house 1 --chain 17
+```
+
+Opus 5.5 on seed house 3 in the cost and reorganise run (run 4) takes chain 11:
+
+```
+.venv/bin/python -u -m house.run_100_rooms --refactor --cost --model opus55 --effort medium --house 3 --chain 11 \
+  2>&1 | tee -a runs_100_rooms_refactor_cost/opus55-medium-h3-c11.log
+```
 
 The Fable 5.2 chains run the same way: chain 13 on seed house 1 in the hallway, reorganising, cost and cost-only runs,
 chain 17 as a second chain on seed house 1 in the hallway run, and chain 14 on seed house 2 in the hallway run:

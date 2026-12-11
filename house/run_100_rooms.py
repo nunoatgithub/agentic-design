@@ -37,6 +37,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, List, Optional, Sequence, Tuple
 
+from .codex_agent import DEFAULT_MODEL as CODEX_MODEL, ask_codex, check_codex_chatgpt_login, codex_cli_version
 from .experiment import EFFORT, MODEL, load_runs
 from .copilot_agent import ask_copilot, copilot_cli_version
 from .deepseek_agent import ADAPTER_VERSION, ask_deepseek
@@ -195,7 +196,7 @@ def run_next_chain(runs_dir: Path, ask: Callable[[str], Reply], version: str, lo
                    hallways: bool = True, house: Optional[int] = None, chain: Optional[int] = None,
                    model: str = MODEL, effort: str = EFFORT, agent_cli: str = "claude-code",
                    seed_dir: Optional[Path] = None, model_id: Optional[str] = None, refactor: bool = False,
-                   cost: bool = False) -> bool:
+                   cost: bool = False, max_calls: Optional[int] = None) -> bool:
     """Run the chain of this house, or else the next one that is not done; False if there is none."""
     for selected_house in (house,) if house else HOUSES:
         selected_chain = chain if chain is not None else selected_house
@@ -220,11 +221,16 @@ def run_next_chain(runs_dir: Path, ask: Callable[[str], Reply], version: str, lo
         else:
             chain_started_at = datetime.now(timezone.utc)
         log("house %d chain %d" % (selected_house, selected_chain))
+        calls_made = 0
         while (todo := next_call(load_runs(runs_dir), selected_house, selected_chain, model, effort)) is not None:
+            if max_calls is not None and calls_made >= max_calls:
+                log("house %d chain %d paused after %d calls" % (selected_house, selected_chain, calls_made))
+                return True
             call, attempt = todo
             record = make_call(runs_dir, selected_house, call, ask, version, hallways, selected_chain,
                                model, effort, agent_cli, seed_dir, model_id, chain_started_at,
                                chain_timing_estimated, refactor, cost)
+            calls_made += 1
             usage = record["agent_usage"]
             output_tokens = usage.get("output_tokens")
             call_cost = usage.get("cost_usd")
@@ -246,14 +252,19 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--cost", action="store_true", help="a run whose prompt prices every command")
     parser.add_argument("--house", type=int, choices=HOUSES, help="run this house's chain (default: the next one not done)")
     parser.add_argument("--chain", type=int, help="chain number (defaults to the house number)")
-    parser.add_argument("--agent", choices=("claude", "copilot", "deepseek"), default="claude", help="harness to use")
-    parser.add_argument("--model", help="model, by name or ID (Claude default: sonnet55; DeepSeek default: deepseek-flash; Copilot default: gpt-6-luna)")
+    parser.add_argument("--max-calls", type=int, help="pause after this many attempts, including retries")
+    parser.add_argument("--agent", choices=("claude", "copilot", "deepseek", "codex"), default="claude",
+                        help="harness to use (Codex uses the saved ChatGPT login)")
+    parser.add_argument("--model", help="model, by name or ID (Claude: sonnet55; DeepSeek: deepseek-flash; "
+                        "Copilot: gpt-6-luna; Codex: gpt-6.2-sol)")
     parser.add_argument("--effort", default=EFFORT, help="reasoning effort (for --agent deepseek: DeepSeek's low, high or max)")
     args = parser.parse_args(argv)
     if args.chain is not None and args.house is None:
         parser.error("--chain requires --house")
     if args.chain is not None and args.chain < 1:
         parser.error("--chain must be positive")
+    if args.max_calls is not None and args.max_calls < 1:
+        parser.error("--max-calls must be positive")
     if args.no_hallways and (args.refactor or args.cost):
         parser.error("--refactor and --cost are runs with hallways")
     set_grid_size(SIZE)
@@ -278,6 +289,16 @@ def main(argv: Sequence[str]) -> int:
         ask = lambda prompt: ask_deepseek(prompt, model_id, effort=args.effort)
         version = ADAPTER_VERSION
         agent_cli = "deepseek-api"
+    elif args.agent == "codex":
+        model_id = args.model or CODEX_MODEL
+        model_label = re.sub(r"[^a-zA-Z0-9]+", "", model_id).lower()
+        condition = "runs_100_rooms_no_hallways" if args.no_hallways else default_runs
+        runs_dir = args.runs or Path(condition)
+        seed_dir = args.seed_runs or runs_dir
+        check_codex_chatgpt_login()
+        ask = lambda prompt: ask_codex(prompt, model_id, effort)
+        version = codex_cli_version()
+        agent_cli = "codex-cli"
     else:
         by_id = {v: k for k, v in MODEL_IDS.items()}
         if args.model in MODEL_IDS:                              # a model by its name, such as opus55
@@ -294,7 +315,8 @@ def main(argv: Sequence[str]) -> int:
     selected_chain = args.chain if args.chain is not None else args.house
     if not run_next_chain(runs_dir, ask, version, hallways=not args.no_hallways, house=args.house,
                           chain=selected_chain, model=model_label, effort=effort, agent_cli=agent_cli,
-                          seed_dir=seed_dir, model_id=model_id, refactor=args.refactor, cost=args.cost):
+                          seed_dir=seed_dir, model_id=model_id, refactor=args.refactor, cost=args.cost,
+                          max_calls=args.max_calls):
         print("every chain is done")
     return 0
 

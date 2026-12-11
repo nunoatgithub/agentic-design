@@ -1,5 +1,6 @@
 import pytest
 
+from house import run_100_rooms
 from house.experiment import load_runs
 from house.interpreter import run_script
 from house.layout_format import format_layout, parse_layout
@@ -96,6 +97,34 @@ def test_call_and_chain_elapsed_times_are_saved(runs_dir):
         assert saved["chain_elapsed_ms"] >= saved["call_duration_ms"]
         assert saved["chain_started_at"] == records[0]["chain_started_at"]
         assert saved["chain_timing_estimated"] is False
+
+
+def test_codex_cli_caps_attempts_and_resumes_with_the_existing_records(runs_dir, monkeypatch):
+    seen = []
+    canonical = runs_dir / "runs_100_rooms_refactor_cost"
+    (canonical / "seeds").mkdir(parents=True)
+    seed = "seeds/house1.txt"
+    (canonical / seed).write_bytes((runs_dir / seed).read_bytes())
+    monkeypatch.chdir(runs_dir)
+
+    def ask(prompt, model, effort):
+        seen.append((model, effort))
+        return Reply("", USAGE, cut_off=True)
+
+    monkeypatch.setattr(run_100_rooms, "ask_codex", ask)
+    monkeypatch.setattr(run_100_rooms, "check_codex_chatgpt_login", lambda: None)
+    monkeypatch.setattr(run_100_rooms, "codex_cli_version", lambda: "codex-cli test")
+    args = ["--agent", "codex", "--house", "1", "--chain", "21", "--refactor", "--cost", "--max-calls", "2"]
+
+    assert run_100_rooms.main(args) == 0
+    assert len(load_runs(canonical)) == 2
+    assert run_100_rooms.main(args) == 0
+    records = load_runs(canonical)
+    assert len(records) == 4
+    assert all(r["label"].startswith("gpt62sol-medium-h1-c21-") for r in records)
+    assert [record["agent_cli"] for record in records] == ["codex-cli"] * 4
+    assert [record["label"].rsplit("-", 1)[1] for record in records] == ["all00", "all00", "all00", "step01"]
+    assert seen == [("gpt-6.2-sol", "medium")] * 4
 
 
 def test_a_reply_cut_off_by_the_output_limit_is_recorded_as_cut_off_not_as_an_invalid_house(runs_dir):
