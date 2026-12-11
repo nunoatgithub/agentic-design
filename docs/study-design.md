@@ -135,12 +135,17 @@ The seed houses hold 5, 5, 47 and 45 hallways besides their 70 other rooms. All 
 A chain has 59 calls, made in this order: all at once from step 0, step 1, all at once from step 1, step 2, and so on. Every agent is fresh, with no tools, no memory and no score feedback. A failed call (script rejected or house invalid) is tried again with a fresh agent, up to 3 tries. If a one-room step still fails, that chain's one-room steps stop, and the all-at-once calls from the steps already reached are still made. A reply cut off by the output limit is recorded as cut off, not as an invalid house. No agent builds the 100-room house from scratch.
 
 **Agents.** The Sonnet, Opus, Fable and GPT-6 Luna chains are at medium effort. Opus 5.5 ran chain 9 on seed house 1 in the
-hallway, reorganising, cost and cost-only runs, and chain 10 on seed house 2 in the hallway run. Fable 5.2 ran chain 13
+hallway, reorganising, cost and cost-only runs, chain 10 on seed house 2 in the hallway run, and chain 11 on seed house 3
+in the cost run. As a check, it also ran the 30 one-room steps of chain 17 on seed house 1 in the cost run, once at
+medium and once at high effort, with no all-at-once calls. Fable 5.2 ran chain 13
 on seed house 1 in the same four runs, chain 17 on seed house 1 in the hallway run, and chain 14 on seed house 2 in the
 hallway run. DeepSeek flash (`deepseek-flash`, DeepSeek-V4.1-Flash-1017) ran chains 5 and 7 in the hallway run and in
 the reorganising run (seed houses 1 and 3; chains 6 and 8 not run) and chains 1 and 3 in the cost run and in the
 cost-only run (seed houses 1 and 3). DeepSeek V4 Pro (`deepseek-v4-pro`, DeepSeek-V4-Pro-0813) ran chain 17 on seed
-house 1 in the reorganising run. Both use a standalone DeepSeek adapter at low thinking: it posts the house prompt to
+house 1 in the reorganising run. GPT-6.2 Sol (`gpt-6.2-sol`) ran chain 21 on seed house 1 in the hallway, reorganising, cost
+and cost-only runs, chain 22 on seed house 2 in the hallway and cost-only runs, and chain 23 on seed house 3 in the
+cost-only run. GPT-6.2 Astra (`gpt-6.2-astra`) ran chain 25 on seed house 1 in the hallway, cost and cost-only runs.
+Both ran at medium effort through Codex, which reports no dollar cost. Both use a standalone DeepSeek adapter at low thinking: it posts the house prompt to
 DeepSeek's Anthropic-compatible API with thinking enabled at low effort, and no Claude Code system or environment
 wrapper. It is a separate harness and is reported separately. DeepSeek flash is many times slower than Sonnet (a mean
 of 92 seconds per call against 18, and of 1.6 hours per chain against 0.3), and it was run at low thinking because at
