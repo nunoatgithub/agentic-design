@@ -20,20 +20,10 @@ once. With the cost and no request to reorganise, it did not refactor at all. Cl
 refactored one of its two houses early and then built on it. In the other house it never refactored when adding one
 room, and refactored when adding all the rooms at once only while the house was still close to the seed. Asked to
 reorganise, Fable refactored a few times. A cost on every command as well made it refactor more often, not less, when
-it added all the rooms at once. With the cost alone it did not refactor.
-
-GPT-6.2 Sol refactored at the start of every run, even with the cost alone. Asked to reorganise, it kept
-refactoring as the house grew, with a cost or without.
-
-GPT-6.2 Astra refactored at the start in runs 1 and 4 and then built on what it had. With the cost alone it
-did not refactor.
-
-GPT-6.3 Astra, left to itself, refactored at the start and again as the house grew. Asked to reorganise, it
-refactored more often when adding all the rooms at once. With a cost on every command as well, it refactored
-only at the start. With the cost alone it refactored twice when adding all the rooms at once and never when
-adding one room at a time.
-
-GPT-6 Luna, in the run without hallways, refactored the badly grown houses without being asked. Refactoring
+it added all the rooms at once. With the cost alone it did not refactor. GPT-6.2 Sol refactored at the start of every run, even with the cost alone,
+the one condition that stopped every other model. Asked to reorganise, it kept refactoring as the house grew, with a
+cost or without. GPT-6.2 Astra, like Opus, refactored once at the start and then built on what it had. With the cost
+alone it did not refactor. GPT-6 Luna, in the run without hallways, refactored the badly grown houses without being asked. Refactoring
 was not the same as improving.
 
 In most runs it made no clear difference whether the rooms were added one at a time or all at once. The exceptions were
@@ -41,12 +31,7 @@ one of Fable's two houses in run 1, DeepSeek V4 Pro's one house in the reorganis
 request to reorganise, the same conditions in which the small grid showed a difference. In that run, Opus's house ended
 with more corridor rooms when built one room at a time than when built all at once. So did one of DeepSeek flash's two
 houses. Sonnet's houses did not. GPT-6.2 Sol's houses ended with no corridor rooms or one,
-however they were built.
-
-GPT-6.2 Astra's house built step by step ended between its two houses built all at once.
-
-With the cost alone, GPT-6.3 Astra's house built step by step ended with 72 corridor rooms. Its house built
-all at once from the seed had none, and the one built all at once from step 15 had 70.
+however they were built. GPT-6.2 Astra's house built step by step ended between its two houses built all at once.
 
 [Watch the videos](viewer/videos/watch.md) of the houses growing. They were recorded in [the viewer](viewer/README.md),
 and the viewer plays every chain of this report step by step.
@@ -102,7 +87,6 @@ The full design is in [the study design](docs/study-design.md#the-70-to-100-room
   - GPT-6.2 Sol at medium effort, through Codex ({{codex_version}}): two chains in run 1, houses 1 and 2; one in each of
     runs 3 and 4, house 1; and three in run 5, houses 1, 2 and 3.
   - GPT-6.2 Astra at medium effort, through Codex ({{codex_version}}): one chain, house 1, in each of runs 1, 4 and 5.
-  - GPT-6.3 Astra at medium effort through Codex ({{astra63_version}}) ran one chain on house 1 in each of runs 1, 3, 4 and 5.
 
   The models are reported separately.
 
@@ -139,10 +123,6 @@ GPT-6.2 Astra:
 
 {{r1_final_astra}}
 
-GPT-6.3 Astra:
-
-{{r1_final_astra63}}
-
 We expected the house built step by step to end no worse than the one built all at once from the seed, as on the small
 grid. For Sonnet it ended worse on one score, corridor rooms: in every house, the house built step by step had more
 rooms that people must walk through, while the one built all at once kept about as many as the seed had. On the other
@@ -152,9 +132,7 @@ corridor rooms, built step by step or all at once from the seed. Opus's ended wi
 depended on the seed house. In house 2, every house it built ended with no corridor rooms. In house 1, both chains
 ended the same way: the house built all at once from the seed had no corridor rooms, but the house built step by step
 had {{r1_f_corr}}, and the house built all at once from step 15 had {{r1_f_corr15}}. GPT-6.2 Sol's houses all ended
-with no corridor rooms. So did GPT-6.2 Astra's.
-
-GPT-6.3 Astra's three final houses all had no corridor rooms. Every step's scores are in Appendix A.
+with no corridor rooms. So did GPT-6.2 Astra's. Every step's scores are in Appendix A.
 
 ### 3.2 What the agents changed
 
@@ -186,9 +164,6 @@ removed between 11% and 15% of the house.
 
 GPT-6.2 Astra refactored once, at the start: its first step removed 73% of the house and its first all-at-once agent
 71%, and no later agent refactored.
-
-GPT-6.3 Astra removed 72% of the house at its first step and 34% at step 23. Its all-at-once agents
-refactored twice, removing 69% of the seed house and 10% of the house they received after step 17.
 
 ### 3.3 Why it happens
 
@@ -222,7 +197,7 @@ GPT-6.2 Astra.
 When an agent failed, a fresh one tried again, and every step was done within three tries, so every chain has all 59
 houses. Most of Fable's failed tries, in this run and the others, were scripts wrapped in a Markdown code fence (```),
 which the server does not read as commands. The Sonnet, Opus and Fable costs are Claude Code's figures; the DeepSeek models' costs
-are worked out from their published prices. Codex reports no dollar cost.
+are worked out from their published prices. Codex reports no dollar cost for GPT-6.2 Sol and Astra.
 
 ## 4. Run 2: no hallway can be built
 
@@ -317,10 +292,6 @@ GPT-6.2 Sol:
 
 {{r3_final_sol}}
 
-GPT-6.3 Astra:
-
-{{r3_final_astra63}}
-
 The house built all at once from {{r3_missing}} is missing: all three tries were rejected, and the chain carried on
 without it. Every step's scores are in Appendix C.
 
@@ -348,15 +319,12 @@ all at once from the seed had {{r3_p_corr00}}.
 GPT-6.2 Sol's house built step by step ended with one corridor room, and its house built all at once from the seed with
 none. The house built step by step was shorter to walk.
 
-GPT-6.3 Astra's three final houses all had no corridor rooms. Walking distance was 9.93 in the house
-built step by step and 10.16 in the house built all at once from the seed.
-
 ### 5.2 What the agents changed
 
 {{r3_changes}}
 
 The table adds up every chain of a model: four seed houses for Sonnet, two for DeepSeek flash and one each for Opus,
-Fable, DeepSeek V4 Pro, GPT-6.2 Sol and GPT-6.3 Astra, so its rows do not compare like with like. It also counts every agent that removed a room,
+Fable, DeepSeek V4 Pro and GPT-6.2 Sol, so its rows do not compare like with like. It also counts every agent that removed a room,
 even a single one, while an agent refactored only when it removed or replaced 10% or more of the house.
 
 House 1 is the one all six models built, and there the difference is clear. Sonnet refactored at the start and then
@@ -370,10 +338,6 @@ its 29 all-at-once agents. GPT-6.2 Sol refactored in 8 of its 30 steps and 9 of 
 On the other seed houses Sonnet's steps also refactored mostly at the start, with one exception: in house 4 the first
 step changed only 11% of the house, and step 15 laid out 81% of it again. Two later steps, in houses 2 and 3, changed
 just over 10%: 13% and 11%.
-
-GPT-6.3 Astra refactored in 3 of its 30 steps and 10 of its 29 all-at-once calls. Its first step removed
-75% of the house. Steps 17 and 29 removed 36% and 13%. Even with only two rooms left to add, the all-at-once
-agent starting from step 28 removed 15% of the house.
 
 ### 5.3 Why it happens
 
@@ -406,7 +370,7 @@ between 12% and 31% each.
 {{r3_tries}}
 
 The Sonnet, Opus and Fable costs are Claude Code's figures; the DeepSeek models' costs are worked out from their
-published prices. Codex reports no dollar cost. In run 3, building and demolishing cost nothing.
+published prices. Codex reports no dollar cost for GPT-6.2 Sol. In run 3, building and demolishing cost nothing.
 
 DeepSeek V4 Pro's chain was stopped four times by calls that failed all three tries, and completed by deleting those
 tries and asking again: step 20 ($0.092), the all-at-once call from step 15 ($0.098), step 26 ($0.094) and step 28
@@ -442,10 +406,6 @@ GPT-6.2 Astra:
 
 {{r4_final_astra}}
 
-GPT-6.3 Astra:
-
-{{r4_final_astra63}}
-
 Every step's scores are in Appendix D.
 
 In the Sonnet chains, building step by step mostly ended with more corridor rooms but a shorter walk. The house built
@@ -455,8 +415,6 @@ houses, and fewer in {{r4_s_corr_lower}}. It was shorter to walk in {{r4_s_walk_
 were longer to walk. Opus's houses all ended with no corridor rooms. So did Fable's house built step by step and its
 house built all at once from the seed. Its house built all at once from step 15 ended with {{r4_f_corr15}}. GPT-6.2
 Sol's houses all ended with no corridor rooms. So did GPT-6.2 Astra's.
-
-GPT-6.3 Astra's three final houses all had no corridor rooms.
 
 ### 6.2 What the agents changed
 
@@ -488,9 +446,6 @@ its 29 all-at-once agents, against 8 and 9 in run 3.
 GPT-6.2 Astra refactored once, as Opus did: its first step and its first all-at-once agent each removed 36% of the
 house, and no later agent refactored.
 
-GPT-6.3 Astra's first step and its all-at-once call from the seed each removed 40% of the house.
-No later call refactored.
-
 ### 6.3 Why it happens
 
 The prompt asks for two things: reorganise the house, and keep the total cost of the script low. Refactoring means
@@ -506,12 +461,9 @@ chose the cost: its median step cost {{r4_f_step_cost}}. The exception was step 
 cost {{r4_f_step_cost_max}}. Its all-at-once agents went the other way and reorganised more often than without the
 cost.
 
-GPT-6.2 Sol chose to reorganise: its median step cost 76.5, and one cost 490.
-
-GPT-6.2 Astra refactored only at the start, but its steps still changed small parts of the house: every one of them removed a room, and its median step
+GPT-6.2 Sol chose to reorganise: its median step cost 76.5, and one cost 490. GPT-6.2 Astra refactored only at the
+start, but its steps still changed small parts of the house: every one of them removed a room, and its median step
 cost 32.
-
-GPT-6.3 Astra's median step cost 20.5.
 
 ### 6.4 Failed tries and cost
 
@@ -524,7 +476,7 @@ code fence, and the chain stopped. Each time, the three failed tries were delete
 deleted tries cost $0.89 and are not in the table.
 
 The Sonnet, Opus and Fable costs are Claude Code's figures; the DeepSeek models' costs are worked out from their
-published prices. Codex reports no dollar cost.
+published prices. Codex reports no dollar cost for GPT-6.2 Sol and Astra.
 
 ## 7. Run 5: cost, no reorganise
 
@@ -554,10 +506,6 @@ GPT-6.2 Astra:
 
 {{r5_final_astra}}
 
-GPT-6.3 Astra:
-
-{{r5_final_astra63}}
-
 Every step's scores are in Appendix E.
 
 On the small grid, with hallways, a cost and no request to reorganise, houses built step by step ended worse than
@@ -567,31 +515,23 @@ walking distances within 0.15 of each other. In DeepSeek flash's chains, the hou
 rooms in house 1 and more in house 3. Opus's house built step by step ended with 65 corridor rooms, against 41 and 53
 for its houses built all at once from steps 0 and 15. Fable's house built step by step ended with 63 corridor rooms,
 against 58 and 65 for its houses built all at once from steps 0 and 15. GPT-6.2 Sol's houses, built either way, ended
-with no corridor rooms, except its house 2 built step by step, which had one.
-
-GPT-6.2 Astra's house built step by step ended with 61 corridor rooms, against 55 and 64 for its houses built all at once from steps 0 and 15.
-
-GPT-6.3 Astra's house built step by step ended with 72 corridor rooms. Its house built all at once from
-the seed had none, and the one built all at once from step 15 had 70.
+with no corridor rooms, except its house 2 built step by step, which had one. GPT-6.2 Astra's house built step by step
+ended with 61 corridor rooms, against 55 and 64 for its houses built all at once from steps 0 and 15.
 
 ### 7.2 What the agents changed
 
 {{r5_changes}}
 
-Sonnet's steps removed no room, and {{r5_s_all_removed}} of its {{r5_s_all_calls}} all-at-once
+No model refactored except GPT-6.2 Sol. Sonnet's steps removed no room, and {{r5_s_all_removed}} of its {{r5_s_all_calls}} all-at-once
 agents removed one each. No DeepSeek flash agent removed more than one room. Opus's steps removed no room, and no
 all-at-once agent removed more than two. No Fable agent removed a room. No GPT-6.2 Astra agent removed more than one.
 
-GPT-6.2 Sol was the only model to refactor when adding one room at a time. Nobody asked it to reorganise, and every command cost something, yet it refactored at the
+GPT-6.2 Sol was the exception. Nobody asked it to reorganise, and every command cost something, yet it refactored at the
 start of every chain. In houses 1 and 2 its first step removed 36% and 39% of the house, and its first all-at-once
 agent the same. In house 3 no step refactored, the first removing 8%; only its first all-at-once agent did, removing
-12%. In run 1, with no
+12%. No agent of another model removed more than 2.4% of the house. In run 1, with no
 cost, its first step removed 68% and 71% of the house. This matches what users report of GPT-6.2 Sol: it changes what
 it was not asked to change.
-
-GPT-6.3 Astra never refactored when adding one room at a time. When adding all the remaining rooms at
-once, it removed 35% of the seed house and 38% of the house it received after step 13. Both calls produced
-houses with no corridor rooms.
 
 ### 7.3 Why it happens
 
@@ -615,8 +555,6 @@ The houses it rebuilt ended with no corridor rooms, or one.
 GPT-6.2 Astra, adding one room at a time, mostly took the cheapest way: its median step cost 5. Adding all the rooms at
 once, it built {{r5_a_all_hall}} hallways each time, and every house it built gained corridor rooms.
 
-GPT-6.3 Astra's median step cost 5, the cost of adding a room and its door.
-
 ### 7.4 Failed tries and cost
 
 [Appendix F](#appendix-f-incremental-token-usage-across-runs) compares total incremental input and output tokens for House 1 across runs. [Appendix G](#appendix-g-incremental-call-times-across-runs) compares the corresponding call times.
@@ -624,17 +562,14 @@ GPT-6.3 Astra's median step cost 5, the cost of adding a room and its door.
 {{r5_tries}}
 
 The Sonnet, Opus and Fable costs are Claude Code's figures; the DeepSeek models' costs are worked out from their
-published prices. Codex reports no dollar cost.
+published prices. Codex reports no dollar cost for GPT-6.2 Sol and Astra.
 
 ## 8. Limitations
 
-GPT-6.3 Astra ran on house 1 only. Its results show what happened on that house in four conditions.
-The two Astra versions used different Codex releases (Section 2).
-
-Each run has one chain per seed house and model in the main comparison, except Sonnet in run 2 and Fable on house 1 in run 1, which have two.
+Each run has one chain per seed house and model, except Sonnet in run 2 and Fable on house 1 in run 1, which have two.
 DeepSeek flash covers only houses 1 and 3, and so does Sonnet in run 5. DeepSeek V4 Pro ran one chain, on house 1 in
-run 3. Opus and Fable cover house 1 and also house 2 in run 1. Opus also covers house 3 in run 4.
-The extra Opus checks on house 1 in run 4 used medium and high effort. GPT-6 Luna ran in run 2 only. The DeepSeek models ran through a separate adapter with a plain
+run 3. Opus and Fable cover house 1, plus house 2 in run 1, and did not take part in run 2. Each
+model ran at one effort level, and GPT-6 Luna in one run only. The DeepSeek models ran through a separate adapter with a plain
 prompt and low thinking, not through Claude Code, so its chains cannot be compared with Sonnet's point by point.
 DeepSeek flash is also much slower than Sonnet: {{call_s_deepseek}} seconds per agent on average against {{call_s_sonnet}},
 and {{chain_h_deepseek}} hours per chain against {{chain_h_sonnet}}. We ran it at low thinking because at high effort
@@ -698,7 +633,7 @@ once. In house 1 no step rebuilt the house. In both chains the house built step 
 rooms, while the one built all at once from the seed had none. Its all-at-once agents rebuilt the house only while it
 was still close to the seed. Asked to reorganise, Fable refactored a few times, less often than Opus. A cost on every
 command made Sonnet stop refactoring and Opus refactor less, but made Fable's all-at-once agents refactor more often.
-The cost alone, without a request to reorganise, stopped all refactoring in Fable's chains.
+The cost alone, without a request to reorganise, stopped all refactoring, as it did for every model but GPT-6.2 Sol.
 - Run 1 (no cost, no reorganise), house 1, chains 13 and 17: no step refactored more than 1% of the house. 14 and 11
   of 29 all-at-once calls refactored 60–74%: 21 of the 22 from steps 0 to 10, and 4 of the 36 from step 11 on. The
   incremental house ended with 43 and 45 corridor rooms, the all-at-once house from the seed with 0.
@@ -712,7 +647,7 @@ The cost alone, without a request to reorganise, stopped all refactoring in Fabl
   against 58 and 65 for the all-at-once houses.
 
 6. GPT-6.2 Sol (medium effort). Its default is to refactor at the start, whatever it is asked. It did so in every run,
-even with a cost and no request to reorganise, where it was the only model to refactor in a one-room step. Asked to reorganise,
+even with a cost and no request to reorganise, the one condition that stopped every other model. Asked to reorganise,
 it keeps refactoring as the house grows, with a cost or without. Its houses ended with 0 or 1 corridor rooms in every
 run. There is no observed design advantage of using incremental vs all-at-once steps.
 - Run 1 (no cost, no reorganise), houses 1 and 2: the first step refactored 68% and 71% of the house, and the first
@@ -725,8 +660,9 @@ run. There is no observed design advantage of using incremental vs all-at-once s
   and the first all-at-once call the same. In house 3 no step refactored, the first removing 8%, and only the first
   all-at-once call refactored, 12%.
 
-7. GPT-6.2 Astra (medium effort, house 1 in runs 1, 4 and 5). It refactored at the start in runs 1 and 4 and
-then built on what it had. With the cost alone it did not refactor. In that case the incremental house ended between the two all-at-once houses, so there is no observed
+7. GPT-6.2 Astra (medium effort, one chain per run). It works like Opus: it refactors once at the start, then keeps
+what it built and adds the new rooms on top, with or without a request to reorganise. The cost alone stops that first
+refactoring. In that case the incremental house ended between the two all-at-once houses, so there is no observed
 design advantage either way.
 - Run 1 (no cost, no reorganise), house 1: the first step refactored 73% and the first all-at-once call 71%. No later
   call refactored 10% or more. All its final houses have 0 corridor rooms.
@@ -735,17 +671,7 @@ design advantage either way.
 - Run 5 (cost, no reorganise), house 1: no call removed more than one room. The incremental house ended with 61
   corridor rooms against 55 and 64 for the all-at-once houses.
 
-8. GPT-6.3 Astra (medium effort, one chain on house 1 in each of runs 1, 3, 4 and 5).
-With the cost alone, GPT-6.3 Astra refactored only when adding all the remaining rooms at once.
-Those two calls started from the seed and from the house after step 13.
-
-- In run 1, GPT-6.3 Astra refactored at the first step and again at step 23, without being asked to reorganise.
-- In run 3, asked to reorganise, it refactored in 3 steps and 10 all-at-once calls.
-- In run 4, with a cost as well, it refactored only at the start in both ways of building.
-- In run 5, its incremental house ended with 72 corridor rooms. Building all at once from the seed left none.
-  Building all at once from step 15 left 70.
-
-9. The 5×5 result. On the 5×5 grid, with hallways, cost and no reorganise, houses built step by step ended worse than
+8. The 5×5 result. On the 5×5 grid, with hallways, cost and no reorganise, houses built step by step ended worse than
 planned ones. Run 5 has the same conditions at 100 rooms. With Sonnet the two houses showed no difference. With GPT-6.2 Sol the difference was at most one corridor room: its
 houses ended with 0 or 1 either way. With GPT-6.2 Astra the house built step by step ended between the two built all
 at once. With Opus,
@@ -792,7 +718,18 @@ incremental chain. Totals include all attempts at the 30 incremental steps, incl
 retries. A range gives the lowest and highest totals across repeated chains at the
 same effort. A dash means no completed chain for that model and effort in the comparison.
 
-{{incremental_tokens}}
+| Model | Effort | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 |
+| ----- | ------ | ----: | ----: | ----: | ----: | ----: |
+| GPT-6.3 Astra | Medium | 107.2 / 13.3 | – | 109.3 / 21.5 | 103.2 / 14.9 | 80.8 / 3.7 |
+| GPT-6.2 Astra | Medium | 95.3 / 8.2 | – | – | 97.8 / 28.3 | 81.2 / 7.8 |
+| GPT-6.2 Sol | Medium | 104.6 / 33.1 | – | 106.3 / 121.2 | 94.8 / 119.7 | 96.4 / 17.2 |
+| GPT-6 Luna | Medium | – | 178.8 / 91.0 | – | – | – |
+| Sonnet 5.5 | Medium | 126.0 / 29.7 | 112.2–112.3 / 18.4–18.6 | 134.5 / 50.1 | 115.5 / 18.9 | 114.0 / 18.3 |
+| Opus 5.5 | Medium | 139.8 / 38.0 | – | 149.3 / 207.1 | 137.3–147.7 / 99.2–125.7 | 113.8 / 36.2 |
+| Opus 5.5 | High | – | – | – | 138.1 / 525.2 | – |
+| Fable 5.2 | Medium | 125.2–130.1 / 32.9–37.8 | – | 137.7 / 78.2 | 142.1 / 66.1 | 113.8 / 28.1 |
+| DeepSeek V4 Flash | Low | 89.9 / 164.3 | – | 120.8 / 642.5 | 105.5 / 578.5 | 83.6 / 219.7 |
+| DeepSeek V4 Pro | Low | – | – | 136.8 / 664.9 | – | – |
 
 Input includes cache reads and writes where reported. For Codex, the reported input
 total already includes cached tokens. For Claude Code, the table sums input, cache
@@ -812,7 +749,18 @@ For each completed chain, the total sums the runner's per-call durations for all
 at the 30 incremental steps, including retries. It excludes all-at-once calls and time
 between calls. Times are shown as minutes and seconds, with hours where needed.
 
-{{incremental_times}}
+| Model | Effort | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 |
+| ----- | ------ | ----: | ----: | ----: | ----: | ----: |
+| GPT-6.3 Astra | Medium | 9:07 | – | 14:22 | 12:38 | 5:23 |
+| GPT-6.2 Astra | Medium | 6:52 | – | – | 23:17 | 8:04 |
+| GPT-6.2 Sol | Medium | 13:10 | – | 42:36 | 42:01 | 7:39 |
+| GPT-6 Luna | Medium | – | – | – | – | – |
+| Sonnet 5.5 | Medium | – | 3:44 | 8:05 | 4:36 | 4:09 |
+| Opus 5.5 | Medium | 7:05 | – | 35:12 | 16:53–19:58 | 6:40 |
+| Opus 5.5 | High | – | – | – | 1:23:24 | – |
+| Fable 5.2 | Medium | 6:21–7:20 | – | 14:44 | 12:21 | 6:50 |
+| DeepSeek V4 Flash | Low | 16:00 | – | 59:21 | 1:03:34 | 25:00 |
+| DeepSeek V4 Pro | Low | – | – | 1:55:11 | – | – |
 
 A range gives the shortest and longest observed totals across repeated chains for the
 same house, model, effort and run condition. Both endpoints are measured chain totals.
