@@ -80,8 +80,8 @@ Each record also saves the time spent waiting for that call as `call_duration_ms
 as `chain_elapsed_ms`, with `chain_started_at` identifying its start. If a chain resumes from older records without
 timing metadata, its elapsed time is marked estimated.
 
-The 15×15 runs number chains in blocks of four. For block `k` (starting at zero), the chain number is
-`house + 4k`. Sol uses the 21–24 block and Astra uses the 25–28 block.
+The 15×15 runs generally number chains in blocks of four, using `house + 4k` for block `k` starting at zero.
+GPT-6.2 Sol uses chains 21–24. For house 1, use chain 25 for GPT-6.2 Astra and chain 26 for GPT-6.3 Astra.
 
 ### Codex with a ChatGPT subscription
 

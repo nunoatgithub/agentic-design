@@ -264,6 +264,8 @@ GPT-6.2 Astra.
 
 ### 3.4 Failed tries and cost
 
+[Appendix F](#appendix-f-incremental-token-usage-across-runs) compares total incremental input and output tokens for House 1 across runs. [Appendix G](#appendix-g-incremental-call-times-across-runs) compares the corresponding call times.
+
 | Model          | Way of building | Tries | Valid | Script rejected | House invalid | Reply cut off | Output tokens per try | Cost per try |
 | -------------- | --------------- | ----- | ----- | --------------- | ------------- | ------------- | --------------------- | ------------ |
 | Sonnet 5.5     | Step by step    | 129   | 120   | 7               | 2             | 0             | 925                   | $0.025       |
@@ -393,6 +395,8 @@ redesigned houses mostly when it saw all the rooms at once, but a single step wa
 So whether a house was redesigned depended on the model, not on the order in which the rooms arrived.
 
 ### 4.4 Failed tries and cost
+
+[Appendix F](#appendix-f-incremental-token-usage-across-runs) compares total incremental input and output tokens for House 1 across runs. [Appendix G](#appendix-g-incremental-call-times-across-runs) compares the corresponding call times.
 
 | Model      | Way of building | Tries | Valid | Script rejected | House invalid | Reply cut off | Output tokens per try | Cost per try |
 | ---------- | --------------- | ----- | ----- | --------------- | ------------- | ------------- | --------------------- | ------------ |
@@ -562,6 +566,8 @@ GPT-6.2 Sol rebuilt most of the house at its first step, 75% of it, and smaller 
 between 12% and 31% each.
 
 ### 5.4 Failed tries and cost
+
+[Appendix F](#appendix-f-incremental-token-usage-across-runs) compares total incremental input and output tokens for House 1 across runs. [Appendix G](#appendix-g-incremental-call-times-across-runs) compares the corresponding call times.
 
 | Model           | Way of building | Tries | Valid | Script rejected | House invalid | Reply cut off | Output tokens per try | Cost per try |
 | --------------- | --------------- | ----- | ----- | --------------- | ------------- | ------------- | --------------------- | ------------ |
@@ -739,6 +745,8 @@ cost 32.
 
 ### 6.4 Failed tries and cost
 
+[Appendix F](#appendix-f-incremental-token-usage-across-runs) compares total incremental input and output tokens for House 1 across runs. [Appendix G](#appendix-g-incremental-call-times-across-runs) compares the corresponding call times.
+
 | Model          | Way of building | Tries | Valid | Script rejected | House invalid | Reply cut off | Output tokens per try | Cost per try |
 | -------------- | --------------- | ----- | ----- | --------------- | ------------- | ------------- | --------------------- | ------------ |
 | Sonnet 5.5     | Step by step    | 122   | 120   | 2               | 0             | 0             | 856                   | $0.026       |
@@ -898,6 +906,8 @@ GPT-6.2 Astra, adding one room at a time, mostly took the cheapest way: its medi
 once, it built 9.48 hallways each time, and every house it built gained corridor rooms.
 
 ### 7.4 Failed tries and cost
+
+[Appendix F](#appendix-f-incremental-token-usage-across-runs) compares total incremental input and output tokens for House 1 across runs. [Appendix G](#appendix-g-incremental-call-times-across-runs) compares the corresponding call times.
 
 | Model          | Way of building | Tries | Valid | Script rejected | House invalid | Reply cut off | Output tokens per try | Cost per try |
 | -------------- | --------------- | ----- | ----- | --------------- | ------------- | ------------- | --------------------- | ------------ |
@@ -1609,6 +1619,69 @@ As in Appendix A.
 | 1     | 1          | DeepSeek flash | all at once from the step | 24     | 10     | 30      | 34      | 12      | 22      | –       |
 | 3     | 3          | DeepSeek flash | after the step            | 16     | 12     | 18      | 16      | 14      | 16      | 10      |
 | 3     | 3          | DeepSeek flash | all at once from the step | 40     | 32     | 32      | 16      | 14      | 16      | –       |
+
+## Appendix F. Incremental token usage across runs
+
+The table shows **input / output tokens, in thousands**, for each completed House 1
+incremental chain. Totals include all attempts at the 30 incremental steps, including
+retries. A range gives the lowest and highest totals across repeated chains at the
+same effort. A dash means no completed chain for that model and effort in the comparison.
+
+| Model | Effort | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 |
+| ----- | ------ | ----: | ----: | ----: | ----: | ----: |
+| GPT-6.3 Astra | Medium | 107.2 / 13.3 | – | 109.3 / 21.5 | 103.2 / 14.9 | 80.8 / 3.7 |
+| GPT-6.2 Astra | Medium | 95.3 / 8.2 | – | – | 97.8 / 28.3 | 81.2 / 7.8 |
+| GPT-6.2 Sol | Medium | 104.6 / 33.1 | – | 106.3 / 121.2 | 94.8 / 119.7 | 96.4 / 17.2 |
+| GPT-6 Luna | Medium | – | 178.8 / 91.0 | – | – | – |
+| Sonnet 5.5 | Medium | 126.0 / 29.7 | 112.2–112.3 / 18.4–18.6 | 134.5 / 50.1 | 115.5 / 18.9 | 114.0 / 18.3 |
+| Opus 5.5 | Medium | 139.8 / 38.0 | – | 149.3 / 207.1 | 137.3–147.7 / 99.2–125.7 | 113.8 / 36.2 |
+| Opus 5.5 | High | – | – | – | 138.1 / 525.2 | – |
+| Fable 5.2 | Medium | 125.2–130.1 / 32.9–37.8 | – | 137.7 / 78.2 | 142.1 / 66.1 | 113.8 / 28.1 |
+| DeepSeek V4 Flash | Low | 89.9 / 164.3 | – | 120.8 / 642.5 | 105.5 / 578.5 | 83.6 / 219.7 |
+| DeepSeek V4 Pro | Low | – | – | 136.8 / 664.9 | – | – |
+
+Input includes cache reads and writes where reported. For Codex, the reported input
+total already includes cached tokens. For Claude Code, the table sums input, cache
+writes and cache reads. The DeepSeek adapter already adds cache writes to its input
+count, so the table adds cache reads. GPT-6 Luna uses the input and output totals from
+the last complete Copilot accounting snapshot in each attempt's raw usage events.
+Output uses each harness's reported total. Thinking tokens are already part of output
+where the harness reports them separately.
+
+These totals reflect the prompt and instructions sent by each harness, as well as differences
+between models and effort settings. The per-run cost tables give the available dollar figures.
+
+## Appendix G. Incremental call times across runs
+
+The table shows the total recorded wall-clock time for the incremental calls on House 1.
+For each completed chain, the total sums the runner's per-call durations for all attempts
+at the 30 incremental steps, including retries. It excludes all-at-once calls and time
+between calls. Times are shown as minutes and seconds, with hours where needed.
+
+| Model | Effort | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 |
+| ----- | ------ | ----: | ----: | ----: | ----: | ----: |
+| GPT-6.3 Astra | Medium | 9:07 | – | 14:22 | 12:38 | 5:23 |
+| GPT-6.2 Astra | Medium | 6:52 | – | – | 23:17 | 8:04 |
+| GPT-6.2 Sol | Medium | 13:10 | – | 42:36 | 42:01 | 7:39 |
+| GPT-6 Luna | Medium | – | – | – | – | – |
+| Sonnet 5.5 | Medium | – | 3:44 | 8:05 | 4:36 | 4:09 |
+| Opus 5.5 | Medium | 7:05 | – | 35:12 | 16:53–19:58 | 6:40 |
+| Opus 5.5 | High | – | – | – | 1:23:24 | – |
+| Fable 5.2 | Medium | 6:21–7:20 | – | 14:44 | 12:21 | 6:50 |
+| DeepSeek V4 Flash | Low | 16:00 | – | 59:21 | 1:03:34 | 25:00 |
+| DeepSeek V4 Pro | Low | – | – | 1:55:11 | – | – |
+
+A range gives the shortest and longest observed totals across repeated chains for the
+same house, model, effort and run condition. Both endpoints are measured chain totals.
+
+- Fable 5.2 in Run 1 took 6:21 in chain 13 (32 attempts) and 7:20 in chain 17 (33 attempts).
+- Opus 5.5 at medium effort in Run 4 took 16:53 in chain 9 (30 attempts) and 19:58 in
+  chain 17 (32 attempts).
+
+A dash means there is no completed chain with runner timings for every incremental attempt.
+Run 1 Sonnet chain 1, Run 2 Sonnet chain 1, and Run 2 GPT-6 Luna chain 5 lack those
+measurements. The Run 2 Sonnet figure comes from chain 9. The table uses the same timing
+field throughout, and the totals include the time spent in the corresponding harness.
 
 ## Reproducibility
 

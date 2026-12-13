@@ -17,6 +17,7 @@ A chain starts from a seed house (runs_100_rooms/seeds/house<N>.txt) and makes t
   all00, step01, all01, step02, all02, ..., step28, all28, step29, step30
 stepK adds one room to the house left by step K-1 (the seed house for step01), bedroom and bathroom in turn;
 allK adds every room still missing, in one request, to the house left by step K (the seed house for all00).
+With --steps-only the chain makes step01 through step30. Use the same flag when resuming it.
 Every call is labelled <model>-<effort>-h<house>-c<chain>-<call>, e.g. sonnet55-medium-h2-c10-step01.
 With --no-hallways no hallway can be built (the seed houses keep theirs, and agents may remove them); the prompt says so.
 With --refactor the prompt asks every agent, just before the request, to reorganise the house before adding to it.
@@ -112,9 +113,11 @@ def valid_house(runs: Sequence[dict], name: str) -> Optional[dict]:
 
 
 def next_call(runs: Sequence[dict], house: int, chain: Optional[int] = None, model: str = MODEL,
-              effort: str = EFFORT) -> Optional[Tuple[Call, int]]:
+              effort: str = EFFORT, *, steps_only: bool = False) -> Optional[Tuple[Call, int]]:
     """The call to make next in this chain and its try number; None once the chain is done."""
     for call in calls():
+        if steps_only and call.kind == "all":
+            continue
         name = label(house, call, model, effort, chain)
         if valid_house(runs, name):
             continue
@@ -196,11 +199,12 @@ def run_next_chain(runs_dir: Path, ask: Callable[[str], Reply], version: str, lo
                    hallways: bool = True, house: Optional[int] = None, chain: Optional[int] = None,
                    model: str = MODEL, effort: str = EFFORT, agent_cli: str = "claude-code",
                    seed_dir: Optional[Path] = None, model_id: Optional[str] = None, refactor: bool = False,
-                   cost: bool = False, max_calls: Optional[int] = None) -> bool:
+                   cost: bool = False, max_calls: Optional[int] = None, *, steps_only: bool = False) -> bool:
     """Run the chain of this house, or else the next one that is not done; False if there is none."""
     for selected_house in (house,) if house else HOUSES:
         selected_chain = chain if chain is not None else selected_house
-        if next_call(load_runs(runs_dir), selected_house, selected_chain, model, effort) is None:
+        if next_call(load_runs(runs_dir), selected_house, selected_chain, model, effort,
+                     steps_only=steps_only) is None:
             continue
         chain_marker = "-h%d-c%d-" % (selected_house, selected_chain)
         used = {r.get("agent_version", r.get("claude_code")) for r in load_runs(runs_dir)
@@ -222,7 +226,8 @@ def run_next_chain(runs_dir: Path, ask: Callable[[str], Reply], version: str, lo
             chain_started_at = datetime.now(timezone.utc)
         log("house %d chain %d" % (selected_house, selected_chain))
         calls_made = 0
-        while (todo := next_call(load_runs(runs_dir), selected_house, selected_chain, model, effort)) is not None:
+        while (todo := next_call(load_runs(runs_dir), selected_house, selected_chain, model, effort,
+                                 steps_only=steps_only)) is not None:
             if max_calls is not None and calls_made >= max_calls:
                 log("house %d chain %d paused after %d calls" % (selected_house, selected_chain, calls_made))
                 return True
@@ -252,6 +257,7 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--cost", action="store_true", help="a run whose prompt prices every command")
     parser.add_argument("--house", type=int, choices=HOUSES, help="run this house's chain (default: the next one not done)")
     parser.add_argument("--chain", type=int, help="chain number (defaults to the house number)")
+    parser.add_argument("--steps-only", action="store_true", help="make only the one-room calls (step01 through step30)")
     parser.add_argument("--max-calls", type=int, help="pause after this many attempts, including retries")
     parser.add_argument("--agent", choices=("claude", "copilot", "deepseek", "codex"), default="claude",
                         help="harness to use (Codex uses the saved ChatGPT login)")
@@ -316,7 +322,7 @@ def main(argv: Sequence[str]) -> int:
     if not run_next_chain(runs_dir, ask, version, hallways=not args.no_hallways, house=args.house,
                           chain=selected_chain, model=model_label, effort=effort, agent_cli=agent_cli,
                           seed_dir=seed_dir, model_id=model_id, refactor=args.refactor, cost=args.cost,
-                          max_calls=args.max_calls):
+                          max_calls=args.max_calls, steps_only=args.steps_only):
         print("every chain is done")
     return 0
 

@@ -15,7 +15,8 @@ import pytest
 from house import codex_agent, model
 from house.layout_format import parse_layout
 from house.prompt import build_prompt
-from house.run_100_rooms import Call, REFACTOR_COST_TEMPLATE_PATH, SIZE, TEMPLATE_PATH, request, rooms_added
+from house.run_100_rooms import (COST_TEMPLATE_PATH, REFACTOR_COST_TEMPLATE_PATH, REFACTOR_TEMPLATE_PATH,
+                                 SIZE, TEMPLATE_PATH, Call, request, rooms_added)
 
 
 MODEL = codex_agent.DEFAULT_MODEL
@@ -141,6 +142,16 @@ def house_prompt(template_path, call):
     pytest.param(MODEL, True, TEMPLATE_PATH, Call("all", 0), id="prompt-only"),
     pytest.param("gpt-6.2-astra", True, REFACTOR_COST_TEMPLATE_PATH, Call("all", 0), id="astra-run4-all00"),
     pytest.param("gpt-6.2-astra", True, REFACTOR_COST_TEMPLATE_PATH, Call("step", 1), id="astra-run4-step01"),
+    *[
+        pytest.param("gpt-6.3-astra", True, template, call, id=f"astra63-run{run}-{call}")
+        for run, template in (
+            (1, TEMPLATE_PATH),
+            (3, REFACTOR_TEMPLATE_PATH),
+            (4, REFACTOR_COST_TEMPLATE_PATH),
+            (5, COST_TEMPLATE_PATH),
+        )
+        for call in (Call("all", 0), Call("step", 1))
+    ],
 ])
 def test_codex_prompt_capture(tmp_path, capture_server, house_prompt, monkeypatch, model_id, isolated):
     if shutil.which("codex") is None:

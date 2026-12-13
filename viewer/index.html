@@ -98,11 +98,12 @@
 <script>
 const $ = id => document.getElementById(id);
 const TAG = /^(.+?-\w+)-h(\d+)-c(\d+)-(\w+)$/;
-const MODEL_NAMES = { gpt62sol: 'sol62', gpt62astra: 'astra62' };
+const MODEL_NAMES = { gpt62sol: 'sol62', gpt62astra: 'astra62', gpt63astra: 'astra63' };
 const LAST_ALL = 28, pad = k => String(k).padStart(2, '0');
 // One drawing. It grows one incremental step at a time (orange = rooms added since the seed). After each step the
 // all-at-once agent's answer for that house plays in the same drawing: removals (DESTROY), then new rooms ringed in red (BUILD).
 let data, house, chain, MAX = 0, steps = {}, alls = {}, n = 0, phase = 'LEFT', playing = false, busy = false, token = 0, ready = false, who = 'Incremental', mode = 'both';
+let preferredMode = 'both';
 const speed = () => Math.pow(2, +$('speed').value);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const dur = () => 4500 / speed() + 60;
@@ -149,7 +150,7 @@ function seriesOf(key) { // the houses of one chain, step by step, for each agen
     let j = Math.min(k - 1, LAST_ALL); while (j >= 0 && !al['all' + pad(j)]) j--;
     allS.push(j < 0 ? seed() : al['all' + pad(j)]); allIn.push(j < 0 ? seed() : incS[j]);
   }
-  return { incS, allS, allIn, max };
+  return { incS, allS, allIn, max, hasAll: Object.keys(al).length > 0 };
 }
 const fmt = (d, dp) => (d > 0 ? '+' : '') + d.toFixed(dp);
 function buildTrend() { // the four score charts in a 2x2 matrix: each cell has its agents' values at the left and the chart (steps left to right) at the right
@@ -157,6 +158,7 @@ function buildTrend() { // the four score charts in a 2x2 matrix: each cell has 
   if (!data || !house) return;
   const w = box.clientWidth; if (w < 500) return;
   const chains = chainsOf(house).map(([key, name]) => ({ key, name, ...seriesOf(key) }));
+  const agents = chains.flatMap((c, ci) => (c.hasAll ? ['inc', 'all'] : ['inc']).map((kind, ki) => ({ c, ci, kind, ki })));
   const ymax = Math.max(...chains.map(c => c.max), 1);
   const KIND = { inc: 'incS', all: 'allS' }, PALETTE = ['#e8590c', '#1c7ed6', '#2f9e44', '#ae3ec9', '#e03131', '#0c8599', '#d6a100', '#e64980']; // a colour per agent
   const colour = (ci, ki) => chains[ci].key.startsWith('gpt6luna') && ki === 0 ? '#e0a800' : PALETTE[(ci * 2 + ki) % PALETTE.length]; // GPT-6 Luna's incremental agent is yellow, not orange
@@ -176,7 +178,7 @@ function buildTrend() { // the four score charts in a 2x2 matrix: each cell has 
     for (let k = 10; k < ymax; k += 10) svg += `<line x1="${sx(k)}" x2="${sx(k)}" y1="${T}" y2="${T + PH}" stroke="rgba(27,30,39,.1)"/><text x="${sx(k) + 3}" y="${T + PH - 4}">${k}</text>`;
     svg += `<text x="${X0 + 3}" y="${T + PH - 4}">0</text><text x="${X0 + PW - 3}" y="${T + PH - 4}" text-anchor="end">${ymax}</text>`
       + `<line x1="${X0}" x2="${X0 + PW}" y1="${py(0)}" y2="${py(0)}" stroke="rgba(27,30,39,.4)" stroke-dasharray="4 3"/><g clip-path="url(#cp${mi})">`;
-    chains.forEach((c, ci) => ['inc', 'all'].forEach((kind, ki) => {
+    agents.forEach(({ c, ci, kind, ki }) => {
       const col = colour(ci, ki), agent = agentId(c.key, kind), vals = c[KIND[kind]].map(f => { const v = sc(f, m); return v == null || base == null ? 0 : v - base; });
       const pts = vals.map((d, i) => [sx(i), py(d)]), dpath = 'M' + pts.map(p => p.join(' ')).join(' L'), cum = pts.map(() => 0);
       for (let i = 1; i < pts.length; i++) cum[i] = cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
@@ -185,32 +187,32 @@ function buildTrend() { // the four score charts in a 2x2 matrix: each cell has 
       lines.push(o);
       svg += `<g data-agent="${agent}"><path d="${dpath}" fill="none" stroke="${col}" stroke-opacity="${o.playing ? .5 : .6}" stroke-width="1.5"/>`
         + (o.playing ? '' : `<circle cx="${pts[pts.length - 1][0]}" cy="${pts[pts.length - 1][1]}" r="3.5" fill="${col}"/>`) + '</g>';
-    }));
+    });
     svg += '</g>';
-    chains.forEach((c, ci) => ['inc', 'all'].forEach((kind, ki) => { // the value of every agent, in its colour: where it is now if it is playing, else where it ended
-      svg += `<g id="tr_${mi}_${ci}_${kind}" data-agent="${agentId(c.key, kind)}" style="transform:translateY(${rowTop[mi] + (ci * 2 + ki) * ROW}px)"><text class="big" id="tv_${mi}_${ci}_${kind}" x="${x0 + LW - 6}" y="0" text-anchor="end"></text></g>`;
-    }));
+    agents.forEach(({ c, ci, kind }, i) => { // the value of every agent, in its colour: where it is now if it is playing, else where it ended
+      svg += `<g id="tr_${mi}_${ci}_${kind}" data-agent="${agentId(c.key, kind)}" style="transform:translateY(${rowTop[mi] + i * ROW}px)"><text class="big" id="tv_${mi}_${ci}_${kind}" x="${x0 + LW - 6}" y="0" text-anchor="end"></text></g>`;
+    });
   });
   const changed = (from, to) => { const k = new Set(to.rooms.map(rkey)); return 100 * from.rooms.filter(r => !k.has(rkey(r))).length / from.rooms.length; }; // % of the rooms a call started from that its house no longer has (same cell and type)
   const perCall = (c, kind) => (kind === 'inc' ? c.incS.map((f, i) => i ? changed(c.incS[i - 1], f) : 0) : c.allS.map((f, i) => changed(c.allIn[i], f))).map((v, i, a) => Math.max(...a.slice(0, i + 1))); // the bar never shrinks
-  const bars = [], bx0 = w - R - BW, nb = chains.length * 2, rowH = (2 * cellH + GV - 44) / nb, bmax = Math.max(1, ...chains.flatMap(c => [...perCall(c, 'inc'), ...perCall(c, 'all')])), BL = BW - 48, BT = Math.min(16, rowH - 10);
+  const bars = [], bx0 = w - R - BW, rowH = (2 * cellH + GV - 44) / agents.length, bmax = Math.max(1, ...agents.flatMap(({ c, kind }) => perCall(c, kind))), BL = BW - 48, BT = Math.min(16, rowH - 10);
   svg += `<text class="big" x="${bx0 + BW / 2}" y="14" text-anchor="middle">Max rooms removed</text><text x="${bx0 + BW / 2}" y="26" text-anchor="middle">in one step, as % of</text><text x="${bx0 + BW / 2}" y="37" text-anchor="middle">the house before it</text>`
     + `<line x1="${bx0}" x2="${bx0}" y1="44" y2="${2 * cellH + GV}" stroke="rgba(27,30,39,.3)"/>`;
-  chains.forEach((c, ci) => ['inc', 'all'].forEach((kind, ki) => {
-    const ry = 44 + (ci * 2 + ki) * rowH + (rowH - BT) / 2, col = colour(ci, ki), vals = perCall(c, kind), agent = agentId(c.key, kind);
+  agents.forEach(({ c, ci, kind, ki }, i) => {
+    const ry = 44 + i * rowH + (rowH - BT) / 2, col = colour(ci, ki), vals = perCall(c, kind), agent = agentId(c.key, kind);
     svg += `<g class="brow" data-agent="${agent}"><rect id="bb_${ci}_${kind}" x="${bx0}" y="${ry}" width="${BL}" height="${BT}" rx="3" fill="${col}" fill-opacity=".85" style="transform-origin:${bx0}px ${ry}px; transform:scaleX(0)"/>`
       + `<text class="big" id="bv_${ci}_${kind}" x="${bx0 + 6}" y="${ry + BT / 2 + 4}"></text></g>`;
-    bars.push({ id: `${ci}_${kind}`, agent, i: ci * 2 + ki, vals, BL, bmax, col, rowH });
-  }));
+    bars.push({ id: `${ci}_${kind}`, agent, i, vals, BL, bmax, col, rowH });
+  });
   for (const o of lines) if (o.playing) svg += `<g data-agent="${o.agent}"><path id="tp_${o.id}" d="${o.dpath}" fill="none" stroke="${o.col}" stroke-width="3" stroke-linejoin="round" stroke-dasharray="${o.len} ${o.len + 10}" stroke-dashoffset="${o.len}"/>`
     + `<circle id="tm_${o.id}" r="4.5" fill="${o.col}" stroke="#fff" stroke-width="1.5"/><text class="big" id="tl_${o.id}" x="0" y="4"></text></g>`;
   lines.forEach((o, i) => { svg += `<path class="hit" data-i="${i}" data-agent="${o.agent}" d="${o.dpath}" clip-path="url(#cp${o.mi})"/>`; }); // wide invisible strokes to hover
-  chains.forEach((c, ci) => ['inc', 'all'].forEach((kind, ki) => { // one legend for all four charts, and the switch that hides an agent
-    const lx = L + (ci * 2 + ki) * (w - L - R) / (chains.length * 2), agent = agentId(c.key, kind);
+  agents.forEach(({ c, ci, kind, ki }, i) => { // one legend for all four charts, and the switch that hides an agent
+    const lx = L + i * (w - L - R) / agents.length, agent = agentId(c.key, kind);
     svg += `<g class="key" data-toggle="${agent}" role="button" tabindex="0" aria-pressed="false"><rect class="key-hit"/>`
       + `<line x1="${lx}" x2="${lx + 14}" y1="${h - 17}" y2="${h - 17}" stroke="${colour(ci, ki)}" stroke-width="3" stroke-linecap="round"/>`
       + `<text x="${lx + 19}" y="${h - 14}">${c.name} · ${kind === 'inc' ? 'incremental' : 'all-at-once'}</text></g>`;
-  }));
+  });
   svg += `<text x="${L}" y="-8">steps run left to right · up = better · the dashed line is the seed house</text>`;
   $('charts').innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${svg}</svg>`;
   for (const o of lines) { o.row = $('tr_' + o.id); o.val = $('tv_' + o.id); if (o.playing) { o.path = $('tp_' + o.id); o.marker = $('tm_' + o.id); o.label = $('tl_' + o.id); } }
@@ -341,7 +343,7 @@ const fill = el => el.style.setProperty('--p', `${(el.value - el.min) / (el.max 
 function label() { $('scrub').value = n; fill($('scrub')); $('pos').textContent = `${n} / ${MAX}`; gi = n; if (phase === 'LEFT' && (mode === 'all' || !playing)) ga = n; updateTrend(); }
 
 function load() {
-  token++; busy = false; stop(); index(); buildTrend(); ready = false; n = 0; phase = 'LEFT'; label();
+  token++; busy = false; stop(); index(); drawMode(); buildTrend(); ready = false; n = 0; phase = 'LEFT'; label();
   $('capL').innerHTML = '';
   $('L').src = `house.html?embed=1&house=${house}&chain=${encodeURIComponent(chain + '-step')}&data=${RUNS[runNo]}&t=${Date.now()}`;
 }
@@ -437,10 +439,14 @@ function drawRuns() {
   }
 }
 function drawMode() {
+  const hasAll = Object.keys(alls).length > 0;
+  mode = hasAll ? preferredMode : 'incremental';
   $('mode').innerHTML = '';
-  for (const [k, name] of [['inc', 'Incremental'], ['all', 'All-at-once'], ['both', 'Both']]) {
-    const b = document.createElement('button'); b.textContent = name; b.classList.toggle('on', k === mode || (k === 'inc' && mode === 'incremental'));
-    b.onclick = () => { mode = k === 'inc' ? 'incremental' : k; stop(); drawMode(); setStatic(n); ga = n; }; $('mode').appendChild(b);
+  const modes = [['incremental', 'Incremental']];
+  if (hasAll) modes.push(['all', 'All-at-once'], ['both', 'Both']);
+  for (const [k, name] of modes) {
+    const b = document.createElement('button'); b.textContent = name; b.classList.toggle('on', k === mode);
+    b.onclick = () => { preferredMode = k; stop(); drawMode(); setStatic(n); ga = n; }; $('mode').appendChild(b);
   }
 }
 function drawChains() {
@@ -459,7 +465,6 @@ function drawHouses() {
   }
 }
 (async () => {
-  drawMode();
   const requestedRun = Number(selection.get('run'));
   await loadRun(RUNS[requestedRun] ? requestedRun : runNo, selection.get('house'), selection.get('chain'));
 })();

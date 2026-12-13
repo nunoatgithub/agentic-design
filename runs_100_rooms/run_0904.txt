@@ -1,0 +1,80 @@
+label: gpt63astra-medium-h1-c26-step26   at 2026-12-13T11:40:30+00:00   commands: 4
+
+SCRIPT
+remove room R191
+room R263 bathroom A11
+door A11|B11
+window A11|north
+
+run_0904
+VALID
+
+      1       2       3       4       5       6       7       8       9       10      11      12      13      14      15
+  +--###--+--###--+--###--+--###--+--###--+--###--+--###--+[ENTRY]+--###--+--###--+--###--+--###--+--###--+--###--+--###--+
+  |   R3  |  R187 |   R5  |   R6  |  R188 |  R135 |  R189 |  R190 |   R8  |   R9  |  R263 |  R11  |  R12  |  R192 |  R144 |
+A |bedroom|hallway|bedroom|bedroom|hallway|  bath |kitchen| living|bedroom|bedroom|  bath |bedroom|bedroom|hallway|bedroom|
+  |                       |                       |                       |       |       |       |                       #
+  +-------+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-------+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-------+
+  |  R193 |  R74  |  R238 |  R239 |  R77  |  R240 |  R241 |  R80  |  R242 |  R243 |  R83  |  R244 |  R245 |  R127 |  R202 |
+B |bedroom|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|bedroom|
+  #                                                                                                                       #
+  +-------+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-------+
+  |  R26  |  R203 |  R120 |  R154 |  R204 |  R34  |  R205 |  R206 |  R42  |  R43  |  R207 |  R45  |  R27  |  R208 |  R146 |
+C |bedroom|hallway|  bath |bedroom|hallway|bedroom|  bath |hallway|  bath |  bath |hallway|  bath |bedroom|hallway|bedroom|
+  #                       |                       |                       |                       |                       #
+  +-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+
+  |  R209 |  R210 |  R119 |  R155 |  R211 |  R35  |  R212 |  R213 |  R50  |  R51  |  R214 |  R53  |  R29  |  R215 |  R147 |
+D |bedroom|hallway|bedroom|  bath |hallway|bedroom|  bath |hallway|  bath |  bath |hallway|  bath |bedroom|hallway|  bath |
+  #                       |                       |                       |                       |                       #
+  +-------+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-------+
+  |  R216 |  R91  |  R92  |  R93  |  R94  |  R95  |  R96  |  R97  |  R98  |  R99  |  R100 |  R101 |  R102 |  R130 |  R217 |
+E |bedroom|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|hallway|bedroom|
+  #                                                                                                                       #
+  +-------+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-[   ]-+-------+
+  |  R30  |  R218 |  R55  |  R56  |  R219 |  R36  |  R220 |  R221 |  R59  |  R60  |  R222 |  R62  |  R31  |  R223 |  R153 |
+F |bedroom|hallway|  bath |  bath |hallway|bedroom|  bath |hallway|  bath |  bath |hallway|  bath |bedroom|hallway|  bath |
+  #                       |                       |                       |                       |                       #
+  +-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+
+  |  R32  |  R162 |  R64  |  R65  |  R224 |  R37  |  R225 |  R226 |  R68  |  R69  |  R227 |  R71  |  R33  |  R228 |  R150 |
+G |bedroom|hallway|  bath |  bath |hallway|bedroom|  bath |hallway|  bath |  bath |hallway|  bath |bedroom|hallway|  bath |
+  #                       |                       |                       |                       |                       #
+  +-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+
+  |  R183 |  R106 |  R229 |  R230 |  R109 |  R231 |  R232 |  R112 |  R233 |  R234 |  R115 |  R235 |  R236 |  R133 |  R237 |
+H |bedroom|hallway|  bath |  bath |hallway|  bath |bedroom|hallway|  bath |  bath |hallway|  bath |  bath |hallway|bedroom|
+  #                       |                       |                       |                       |                       #
+  +-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+
+  |  R13  |  R163 |  R15  |  R16  |  R164 |  R18  |  R19  |  R165 |  R21  |  R22  |  R166 |  R24  |  R25  |  R167 |  R152 |
+I |bedroom|hallway|bedroom|bedroom|hallway|bedroom|bedroom|hallway|bedroom|bedroom|hallway|bedroom|bedroom|hallway|bedroom|
+  #                       |                       |                       |                       |                       #
+  +-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+
+  |  R168 |  R169 |  R170 |  R171 |  R172 |  R173 |  R262 |  R175 |  R176 |  R177 |  R178 |  R179 |  R180 |  R181 |  R182 |
+J |bedroom|hallway|  bath |bedroom|hallway|  bath |bedroom|hallway|  bath |bedroom|hallway|  bath |  bath |hallway|bedroom|
+  #                       |                       |                       |                       |                       #
+  +-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+-------+-[   ]-+-------+
+  |  R247 |  R248 |  R249 |  R250 |  R251 |  R252 |  R253 |  R254 |  R255 |  R256 |  R257 |  R258 |  R259 |  R260 |  R261 |
+K |  bath |hallway|  bath |  bath |hallway|  bath |bedroom|hallway|bedroom|  bath |hallway|  bath |  bath |hallway|  bath |
+  #                       |                       |                       |                       |                       #
+  +--###--+--###--+--###--+--###--+--###--+--###--+--###--+--###--+--###--+--###--+--###--+--###--+--###--+--###--+--###--+
+
+L
+
+
+
+M
+
+
+
+N
+
+
+
+O
+
+
+
+corridor rooms    0
+privacy order     0.00
+walking distance  10.60
+compactness       0
+
+Legend: | - + wall   -[   ]- door   [ENTRY] entrance   --###-- window

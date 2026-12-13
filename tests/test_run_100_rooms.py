@@ -86,6 +86,33 @@ def test_a_reply_is_built_on_the_house_and_the_next_calls_start_from_the_house_i
     assert starting_house(runs, seed_text, 1, Call("step", 2)) == saved["layout"]
 
 
+def test_steps_only_cli_starts_from_the_seed_and_resumes_from_the_last_step(runs_dir, monkeypatch):
+    prompts = []
+    scripts = iter(["room R5 bedroom B2\ndoor B1|B2", "room R6 bathroom C2\ndoor B2|C2"])
+
+    def ask(prompt, model, effort):
+        assert (model, effort) == ("gpt-6.3-astra", "medium")
+        prompts.append(prompt)
+        return Reply(next(scripts), USAGE)
+
+    monkeypatch.setattr(run_100_rooms, "ask_codex", ask)
+    monkeypatch.setattr(run_100_rooms, "check_codex_chatgpt_login", lambda: None)
+    monkeypatch.setattr(run_100_rooms, "codex_cli_version", lambda: "codex-cli test")
+    args = ["--runs", str(runs_dir), "--agent", "codex", "--model", "gpt-6.3-astra", "--effort", "medium",
+            "--house", "1", "--chain", "26", "--steps-only", "--max-calls", "1"]
+
+    assert run_100_rooms.main(args) == 0
+    assert run_100_rooms.main(args) == 0
+    first, second = load_runs(runs_dir)
+    assert first["label"] == "gpt63astra-medium-h1-c26-step01"
+    assert second["label"] == "gpt63astra-medium-h1-c26-step02"
+    assert first["valid"] and second["valid"]
+    template = TEMPLATE_PATH.read_text().rstrip("\n")
+    seed = (runs_dir / "seeds/house1.txt").read_text()
+    assert prompts == [build_prompt(seed, "add: bedroom", template=template),
+                       build_prompt(first["layout"], "add: bathroom", template=template)]
+
+
 def test_call_and_chain_elapsed_times_are_saved(runs_dir):
     log = []
     assert run_next_chain(runs_dir, lambda prompt: Reply("", USAGE, cut_off=True), "1.0",
