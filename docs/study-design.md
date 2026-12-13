@@ -145,7 +145,10 @@ cost-only run (seed houses 1 and 3). DeepSeek V4 Pro (`deepseek-v4-pro`, DeepSee
 house 1 in the reorganising run. GPT-6.2 Sol (`gpt-6.2-sol`) ran chain 21 on seed house 1 in the hallway, reorganising, cost
 and cost-only runs, chain 22 on seed house 2 in the hallway and cost-only runs, and chain 23 on seed house 3 in the
 cost-only run. GPT-6.2 Astra (`gpt-6.2-astra`) ran chain 25 on seed house 1 in the hallway, cost and cost-only runs.
-Both ran at medium effort through Codex, which reports no dollar cost. Both use a standalone DeepSeek adapter at low thinking: it posts the house prompt to
+GPT-6.3 Astra (`gpt-6.3-astra`) ran chain 26 on seed house 1 in runs 1, 3, 4 and 5.
+All three models ran at medium effort through Codex, which reports no dollar cost.
+
+The two DeepSeek models used a standalone adapter at low thinking. It posts the house prompt to
 DeepSeek's Anthropic-compatible API with thinking enabled at low effort, and no Claude Code system or environment
 wrapper. It is a separate harness and is reported separately. DeepSeek flash is many times slower than Sonnet (a mean
 of 92 seconds per call against 18, and of 1.6 hours per chain against 0.3), and it was run at low thinking because at
@@ -158,6 +161,7 @@ high effort it was even slower. V4 Pro, on its one chain, averaged 170 seconds p
 | Hallways     | 9, 10  | 1, 2        | Opus 5.5        | Claude Code 2.1.322                                            |
 | Hallways     | 13, 17 | 1           | Fable 5.2       | Claude Code 2.1.325                                            |
 | Hallways     | 14     | 2           | Fable 5.2       | Claude Code 2.1.325                                            |
+| Hallways     | 26     | 1           | GPT-6.3 Astra   | Codex CLI 0.177.4                                              |
 | No hallways  | 1–4    | 1–4         | Sonnet 5.5      | Claude Code 2.1.311 (chains 1 and 3), 2.1.312 (chains 2 and 4) |
 | No hallways  | 5–8    | 1–4         | GPT-6 Luna      | GitHub Copilot CLI 1.0.105                                     |
 | No hallways  | 9–12   | 1–4         | Sonnet 5.5      | Claude Code 2.1.314                                            |
@@ -166,14 +170,17 @@ high effort it was even slower. V4 Pro, on its one chain, averaged 170 seconds p
 | Reorganising | 17     | 1           | deepseek-v4-pro | DeepSeek API adapter (low effort)                              |
 | Reorganising | 9      | 1           | Opus 5.5        | Claude Code 2.1.325                                            |
 | Reorganising | 13     | 1           | Fable 5.2       | Claude Code 2.1.325                                            |
+| Reorganising | 26     | 1           | GPT-6.3 Astra   | Codex CLI 0.177.4                                              |
 | Cost         | 1, 3   | 1, 3        | deepseek-flash  | DeepSeek API adapter (low effort)                              |
 | Cost         | 5–8    | 1–4         | Sonnet 5.5      | Claude Code 2.1.322                                            |
 | Cost         | 9      | 1           | Opus 5.5        | Claude Code 2.1.322                                            |
 | Cost         | 13     | 1           | Fable 5.2       | Claude Code 2.1.325                                            |
+| Cost         | 26     | 1           | GPT-6.3 Astra   | Codex CLI 0.177.4                                              |
 | Cost only    | 1, 3   | 1, 3        | deepseek-flash  | DeepSeek API adapter (low effort)                              |
 | Cost only    | 5, 7   | 1, 3        | Sonnet 5.5      | Claude Code 2.1.322                                            |
 | Cost only    | 9      | 1           | Opus 5.5        | Claude Code 2.1.322                                            |
 | Cost only    | 13     | 1           | Fable 5.2       | Claude Code 2.1.325                                            |
+| Cost only    | 26     | 1           | GPT-6.3 Astra   | Codex CLI 0.177.4                                              |
 
 The models are reported separately, never pooled.
 

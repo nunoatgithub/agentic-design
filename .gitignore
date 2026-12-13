@@ -3,3 +3,5 @@ __pycache__/
 .pytest_cache/
 *:Zone.Identifier
 paper/.report_cache/
+.idea/
+*.log

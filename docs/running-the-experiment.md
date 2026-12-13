@@ -97,9 +97,26 @@ unset. Codex uses the existing condition folder and its seeds. Run 4 uses chain 
 ```
 
 The first command captures the request from the real CLI at a localhost mock with dummy ChatGPT credentials.
-It was verified with Codex CLI 0.175.0. Rerun it after upgrading Codex. The second command makes subscription
+The prompt checks passed with Codex CLI 0.175.0 for GPT-6.2 and 0.177.4 for GPT-6.3. Rerun it after upgrading Codex. The second command makes subscription
 calls. The cap counts retries, and repeating the command resumes from the saved chain. Omit the cap to
 finish the selected chain.
+
+For GPT-6.3 Astra on house 1, use chain 26. The four commands below run the hallway, reorganising,
+reorganising with cost and cost-only conditions (runs 1, 3, 4 and 5 respectively).
+
+```bash
+.venv/bin/python -u -m house.run_100_rooms --agent codex --model gpt-6.3-astra --effort medium \
+  --house 1 --chain 26
+.venv/bin/python -u -m house.run_100_rooms --agent codex --model gpt-6.3-astra --effort medium \
+  --house 1 --chain 26 --refactor
+.venv/bin/python -u -m house.run_100_rooms --agent codex --model gpt-6.3-astra --effort medium \
+  --house 1 --chain 26 --refactor --cost
+.venv/bin/python -u -m house.run_100_rooms --agent codex --model gpt-6.3-astra --effort medium \
+  --house 1 --chain 26 --cost
+```
+
+Add `--steps-only` to run just the one-room steps. Repeating the command without that flag fills in
+the missing all-at-once calls from the saved layouts.
 
 For Run 4 on house 1 with GPT-6.2 Astra at medium effort, use chain 25. The runner uses the original
 seed and saves the records in `runs_100_rooms_refactor_cost`.

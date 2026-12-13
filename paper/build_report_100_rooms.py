@@ -27,7 +27,7 @@ SCORES = ("corridor_rooms", "privacy_order", "walking_distance", "compactness")
 NAMES = ("Corridor rooms", "Privacy order", "Walking distance", "Compactness")
 DIGITS = {"corridor_rooms": 0, "privacy_order": 4, "walking_distance": 2, "compactness": 0}
 MODELS = {"sonnet55": "Sonnet 5.5", "opus55": "Opus 5.5", "fable52": "Fable 5.2", "gpt6luna": "GPT-6 Luna",
-          "gpt62sol": "GPT-6.2 Sol", "gpt62astra": "GPT-6.2 Astra", "deepseekflash": "DeepSeek flash",
+          "gpt62sol": "GPT-6.2 Sol", "gpt62astra": "GPT-6.2 Astra", "gpt63astra": "GPT-6.3 Astra", "deepseekflash": "DeepSeek flash",
           "deepseekv4pro": "DeepSeek V4 Pro"}
 CHECKS = {("runs_100_rooms_refactor_cost", "opus55", 17)}   # repeats run as a check, told in sentences, in no table
 KINDS = (("step", "Step by step"), ("all", "All at once"))
@@ -78,6 +78,7 @@ class Run:
         self.folder = folder
         records = (json.loads(p.read_text()) for p in sorted((ROOT / folder).glob("run_*.json")))
         records = [r for r in records if LABEL.match(r["label"])[1] in MODELS]   # a model the report does not cover is left out
+        self.all_records = records
         self.seeds = {h: parse_layout((ROOT / folder / "seeds" / ("house%d.txt" % h)).read_text()) for h in range(1, 5)}
         self.calls = defaultdict(dict)       # (model, house, chain, effort) -> {(kind, step): the valid record}
         for r in records:
@@ -280,8 +281,8 @@ T["r1_final_opus"] = final_table(r1, ["opus55"])
 T["r1_final_fable"] = final_table(r1, ["fable52"])
 T["r1_final_sol"] = final_table(r1, ["gpt62sol"])
 T["r1_final_astra"] = final_table(r1, ["gpt62astra"])
-T["r1_changes"] = change_table(r1, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "deepseekflash"], hallways=True)
-T["r1_tries"] = tries_table(r1, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "deepseekflash"])
+T["r1_changes"] = change_table(r1, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "gpt63astra", "deepseekflash"], hallways=True)
+T["r1_tries"] = tries_table(r1, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "gpt63astra", "deepseekflash"])
 T["r1_along"] = along_tables(r1)
 seed_sc = {h: r1.seed_score(h) for h in range(1, 5)}
 step30 = {c[1]: r1.scores(c, "step", 30) for c in S1}
@@ -410,8 +411,8 @@ T["r3_final_opus"] = final_table(r3, ["opus55"])
 T["r3_final_fable"] = final_table(r3, ["fable52"])
 T["r3_final_pro"] = final_table(r3, ["deepseekv4pro"])
 T["r3_final_sol"] = final_table(r3, ["gpt62sol"])
-T["r3_changes"] = change_table(r3, ["sonnet55", "opus55", "fable52", "gpt62sol", "deepseekflash", "deepseekv4pro"], hallways=True)
-T["r3_tries"] = tries_table(r3, ["sonnet55", "opus55", "fable52", "gpt62sol", "deepseekflash", "deepseekv4pro"])
+T["r3_changes"] = change_table(r3, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt63astra", "deepseekflash", "deepseekv4pro"], hallways=True)
+T["r3_tries"] = tries_table(r3, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt63astra", "deepseekflash", "deepseekv4pro"])
 T["r3_along"] = along_tables(r3)
 
 sc3 = lambda c, kind, k, score: r3.scores(c, kind, k)[score]
@@ -500,8 +501,8 @@ T["r4_final_opus"] = final_table(r4, ["opus55"])
 T["r4_final_fable"] = final_table(r4, ["fable52"])
 T["r4_final_sol"] = final_table(r4, ["gpt62sol"])
 T["r4_final_astra"] = final_table(r4, ["gpt62astra"])
-T["r4_changes"] = change_table(r4, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "deepseekflash"], hallways=True)
-T["r4_tries"] = tries_table(r4, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "deepseekflash"])
+T["r4_changes"] = change_table(r4, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "gpt63astra", "deepseekflash"], hallways=True)
+T["r4_tries"] = tries_table(r4, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "gpt63astra", "deepseekflash"])
 T["r4_along"] = along_tables(r4)
 pair_counts(r4, S4, "r4_s")
 assert (T["r4_s_corr_lower"], T["r4_s_corr_higher"]) == ("one", "three"), "run 4: Sonnet step 30 had fewer corridor rooms in one house, more in three"
@@ -542,8 +543,8 @@ T["r5_final_opus"] = final_table(r5, ["opus55"])
 T["r5_final_fable"] = final_table(r5, ["fable52"])
 T["r5_final_sol"] = final_table(r5, ["gpt62sol"])
 T["r5_final_astra"] = final_table(r5, ["gpt62astra"])
-T["r5_changes"] = change_table(r5, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "deepseekflash"], hallways=True)
-T["r5_tries"] = tries_table(r5, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "deepseekflash"])
+T["r5_changes"] = change_table(r5, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "gpt63astra", "deepseekflash"], hallways=True)
+T["r5_tries"] = tries_table(r5, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "gpt63astra", "deepseekflash"])
 T["r5_along"] = along_tables(r5)
 s5_pairs = [(c, r5.scores(c, "step", 30), r5.scores(c, "all", 0)) for c in S5]
 assert all(abs(a["corridor_rooms"] - b["corridor_rooms"]) <= 2 and abs(a["walking_distance"] - b["walking_distance"]) < 0.15
@@ -816,8 +817,8 @@ assert all(corr(r4, c) == [0, 0, 0] for c in O4), "run 4: all the Opus houses en
 assert [corr(r5, c) for c in SOL[5]] == [[0, 0, 0], [1, 0, 0], [0, 0, 0]], "run 5: Sol's houses 0 corridor rooms, except house 2 step 30 with one"
 assert corr(r5, AST[5][0]) == [61, 55, 64], "run 5: Astra's corridor rooms 61, 55 and 64"
 assert [firsts(r5, c) for c in SOL[5]] == [[36, 36], [39, 39], [8, 12]], "run 5: Sol's first step 36/39/8%, first all-at-once 36/39/12%"
-assert round(100 * max(most_refactored(r5, m) for m in MODELS if m != "gpt62sol" and any(c[0] == m for c in r5.chains)), 1) == 2.4, \
-    "run 5: no agent of another model removed more than 2.4%"
+assert round(100 * max(most_refactored(r5, m) for m in MODELS if m not in ("gpt62sol", "gpt63astra") and any(c[0] == m for c in r5.chains)), 1) == 2.4, \
+    "run 5: outside Sol and Astra 6.3, the largest removal was 2.4%"
 assert max(c[0] for kind, _ in KINDS for c in r5.changes("gpt62astra", kind)) == 1, "run 5: no Astra agent removed more than one room"
 assert (st.median(script_costs(r5, "gpt62sol", "step")), max(script_costs(r5, "gpt62sol", "step"))) == (19, 525), "run 5: Sol step cost median 19, max 525"
 assert st.median(script_costs(r5, "gpt62astra", "step")) == 5, "run 5: Astra's median step cost 5"
@@ -827,6 +828,106 @@ assert all(max(corr(run, c)) <= 1 for n, run in ((1, r1), (3, r3), (4, r4), (5, 
     "abstract and conclusion: every Sol house ended with 0 or 1 corridor rooms"
 assert [v for _, v in big(r4, o17["high"], "step")] == [37, 21, 36, 20, 13], "conclusion: the high check refactored 37, 21, 36, 20 and 13%"
 T["r5_a_all_hall"] = "%.2f" % st.mean(c[2] for c in r5.changes("gpt62astra", "all"))
+
+
+# GPT-6.3 Astra, house 1
+astra63 = ("gpt63astra", 1, 26, "medium")
+astra_versions = set()
+for n, run in ((1, r1), (3, r3), (4, r4), (5, r5)):
+    assert [c for c in run.chains if c[0] == "gpt63astra"] == [astra63]
+    assert complete(run, [astra63])
+    astra_versions.update(r["agent_version"] for r in run.records if r["label"].startswith("gpt63astra-"))
+    T[f"r{n}_final_astra63"] = final_table(run, ["gpt63astra"])
+    assert corr(run, astra63) == ([72, 0, 70] if n == 5 else [0, 0, 0])
+assert len(astra_versions) == 1
+T["astra63_version"] = astra_versions.pop().split()[-1]
+assert big(r1, astra63, "step") == [(1, 72), (23, 34)]
+assert big(r1, astra63, "all") == [(0, 69), (17, 10)]
+assert big(r3, astra63, "step") == [(1, 75), (17, 36), (29, 13)]
+assert len(big(r3, astra63, "all")) == 10 and big(r3, astra63, "all")[-1] == (28, 15)
+assert big(r4, astra63, "step") == [(1, 40)] and big(r4, astra63, "all") == [(0, 40)]
+assert st.median(script_costs(r4, "gpt63astra", "step")) == 20.5
+assert big(r5, astra63, "step") == [] and big(r5, astra63, "all") == [(0, 35), (13, 38)]
+assert r5.scores(astra63, "all", 13)["corridor_rooms"] == 0
+assert st.median(script_costs(r5, "gpt63astra", "step")) == 5
+
+
+# Appendices F and G include repeated chains and the Opus checks.
+def token_counts(record):
+    usage = record["agent_usage"]
+    if record["label"].startswith("gpt6luna-"):
+        events = record["agent_metadata"]["copilot_usage_events"]
+        for event in reversed(events):
+            snapshot = event.get("data", {}).get("accountingSnapshot", {})
+            counts = snapshot.get("modelMetrics", {}).get("gpt-6-luna", {}).get("usage", {})
+            if "inputTokens" in counts and "outputTokens" in counts:
+                return counts["inputTokens"], counts["outputTokens"]
+        raise ValueError(f"Missing Copilot token counts for {record['run_id']}")
+    inputs = usage["input_tokens"]
+    if record.get("agent_cli") != "codex-cli":
+        inputs += usage["cache_read_input_tokens"]
+        if record.get("agent_cli", "claude-code") == "claude-code":
+            inputs += usage["cache_creation_input_tokens"]
+    return inputs, usage["output_tokens"]
+
+
+def incremental_totals(run):
+    attempts = defaultdict(list)
+    for record in run.all_records:
+        model, effort, house, chain, kind, step = LABEL.fullmatch(record["label"]).groups()
+        if house == "1" and kind == "step":
+            attempts[model, effort, int(chain)].append(record)
+    totals = defaultdict(list)
+    for (model, effort, chain), records in attempts.items():
+        valid = run.calls[model, 1, chain, effort]
+        if any(("step", step) not in valid for step in range(1, 31)):
+            continue
+        inputs, outputs = zip(*(token_counts(record) for record in records))
+        durations = [record.get("call_duration_ms") for record in records]
+        elapsed = sum(durations) if None not in durations else None
+        totals[model, effort].append((sum(inputs), sum(outputs), elapsed))
+    return totals
+
+
+def elapsed_time(ms):
+    minutes, seconds = divmod(round(ms / 1000), 60)
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours}:{minutes:02}:{seconds:02}" if hours else f"{minutes}:{seconds:02}"
+
+
+def observed_range(values, render):
+    if not values:
+        return "–"
+    low, high = render(min(values)), render(max(values))
+    return low if low == high else f"{low}–{high}"
+
+
+def thousands(count):
+    return f"{count / 1000:.1f}"
+
+
+def comparison_tables(runs):
+    totals = [incremental_totals(run) for run in runs]
+    header = ("Model", "Effort", "Run 1", "Run 2", "Run 3", "Run 4", "Run 5")
+    tokens, times = [header], [header]
+    order = ["gpt63astra", "gpt62astra", "gpt62sol", "gpt6luna", "sonnet55", "opus55",
+             "fable52", "deepseekflash", "deepseekv4pro"]
+    pairs = set().union(*(run.keys() for run in totals))
+    for model, effort in sorted(pairs, key=lambda pair: (order.index(pair[0]), pair[1] != "medium", pair[1])):
+        name = "DeepSeek V4 Flash" if model == "deepseekflash" else MODELS[model]
+        token_row = [name, effort.title()]
+        time_row = token_row.copy()
+        for run in totals:
+            chains = run.get((model, effort), [])
+            counts = [observed_range(column, thousands) for column in zip(*(row[:2] for row in chains))]
+            token_row.append(" / ".join(counts) if counts else "–")
+            time_row.append(observed_range([ms for _, _, ms in chains if ms is not None], elapsed_time))
+        tokens.append(token_row)
+        times.append(time_row)
+    return md(tokens), md(times)
+
+
+T["incremental_tokens"], T["incremental_times"] = comparison_tables((r1, r2, r3, r4, r5))
 
 
 for k in ("r1_versions", "r2_s_versions", "r3_s_versions", "r4_s_versions", "r5_s_versions"):
