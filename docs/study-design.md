@@ -2,7 +2,7 @@
 
 Nuno Oliveira · first written 19 October 2026
 
-This document defines the house world (its language, rules and scores) and the experiment run in it. The results are in [the report](../REPORT.md); how to run the experiment is in [running the experiment](running-the-experiment.md). The analysis plans of the first runs refer to this document by its earlier file name, `HOUSE_DSL.md`.
+This document defines the house world (its language, rules and scores) and the experiment run in it. The results are in [the report](../REPORT.md) and [the report on bigger houses](../REPORT_100_rooms.md); how to run the experiment is in [running the experiment](running-the-experiment.md). The analysis plans of the first runs refer to this document by its earlier file name, `HOUSE_DSL.md`.
 
 ## Hypothesis
 
@@ -161,6 +161,8 @@ high effort it was even slower. V4 Pro, on its one chain, averaged 170 seconds p
 | Hallways     | 9, 10  | 1, 2        | Opus 5.5        | Claude Code 2.1.322                                            |
 | Hallways     | 13, 17 | 1           | Fable 5.2       | Claude Code 2.1.325                                            |
 | Hallways     | 14     | 2           | Fable 5.2       | Claude Code 2.1.325                                            |
+| Hallways     | 21, 22 | 1, 2        | GPT-6.2 Sol     | Codex CLI 0.175.0                                              |
+| Hallways     | 25     | 1           | GPT-6.2 Astra   | Codex CLI 0.175.0                                              |
 | Hallways     | 26     | 1           | GPT-6.3 Astra   | Codex CLI 0.177.4                                              |
 | No hallways  | 1–4    | 1–4         | Sonnet 5.5      | Claude Code 2.1.311 (chains 1 and 3), 2.1.312 (chains 2 and 4) |
 | No hallways  | 5–8    | 1–4         | GPT-6 Luna      | GitHub Copilot CLI 1.0.105                                     |
@@ -170,16 +172,23 @@ high effort it was even slower. V4 Pro, on its one chain, averaged 170 seconds p
 | Reorganising | 17     | 1           | deepseek-v4-pro | DeepSeek API adapter (low effort)                              |
 | Reorganising | 9      | 1           | Opus 5.5        | Claude Code 2.1.325                                            |
 | Reorganising | 13     | 1           | Fable 5.2       | Claude Code 2.1.325                                            |
+| Reorganising | 21     | 1           | GPT-6.2 Sol     | Codex CLI 0.175.0                                              |
 | Reorganising | 26     | 1           | GPT-6.3 Astra   | Codex CLI 0.177.4                                              |
 | Cost         | 1, 3   | 1, 3        | deepseek-flash  | DeepSeek API adapter (low effort)                              |
 | Cost         | 5–8    | 1–4         | Sonnet 5.5      | Claude Code 2.1.322                                            |
 | Cost         | 9      | 1           | Opus 5.5        | Claude Code 2.1.322                                            |
+| Cost         | 11     | 3           | Opus 5.5        | Claude Code 2.1.345                                            |
+| Cost         | 17     | 1           | Opus 5.5        | Claude Code 2.1.341 (30 steps only, medium and high effort)    |
 | Cost         | 13     | 1           | Fable 5.2       | Claude Code 2.1.325                                            |
+| Cost         | 21     | 1           | GPT-6.2 Sol     | Codex CLI 0.175.0                                              |
+| Cost         | 25     | 1           | GPT-6.2 Astra   | Codex CLI 0.175.0                                              |
 | Cost         | 26     | 1           | GPT-6.3 Astra   | Codex CLI 0.177.4                                              |
 | Cost only    | 1, 3   | 1, 3        | deepseek-flash  | DeepSeek API adapter (low effort)                              |
 | Cost only    | 5, 7   | 1, 3        | Sonnet 5.5      | Claude Code 2.1.322                                            |
 | Cost only    | 9      | 1           | Opus 5.5        | Claude Code 2.1.322                                            |
 | Cost only    | 13     | 1           | Fable 5.2       | Claude Code 2.1.325                                            |
+| Cost only    | 21–23  | 1–3         | GPT-6.2 Sol     | Codex CLI 0.175.0                                              |
+| Cost only    | 25     | 1           | GPT-6.2 Astra   | Codex CLI 0.175.0                                              |
 | Cost only    | 26     | 1           | GPT-6.3 Astra   | Codex CLI 0.177.4                                              |
 
 The models are reported separately, never pooled.

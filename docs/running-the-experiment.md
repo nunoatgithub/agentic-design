@@ -12,7 +12,8 @@ python3 -m venv .venv && .venv/bin/pip install pytest
 .venv/bin/python -m pytest -q
 ```
 
-The agents are called through the Claude Code CLI (`claude -p`), which must be installed and logged in.
+The 5×5 agents are called through the Claude Code CLI (`claude -p`), which must be installed and logged in. The
+15×15 runner can also use GitHub Copilot CLI, the Codex CLI or the DeepSeek API (see below).
 
 ## One chain
 
@@ -229,10 +230,11 @@ cost and cost-only runs, and chain 10 on seed house 2 in the hallway run:
 ```
 
 House 2 in the hallway run takes chain 10. A second Opus 5.5 chain on seed house 1 in the cost and reorganise run
-(run 4) takes chain 17:
+(run 4) takes chain 17, one-room steps only, once at medium and once at high effort:
 
 ```
-.venv/bin/python -u -m house.run_100_rooms --refactor --cost --model opus55 --effort medium --house 1 --chain 17
+.venv/bin/python -u -m house.run_100_rooms --refactor --cost --model opus55 --effort medium --house 1 --chain 17 --steps-only
+.venv/bin/python -u -m house.run_100_rooms --refactor --cost --model opus55 --effort high --house 1 --chain 17 --steps-only
 ```
 
 Opus 5.5 on seed house 3 in the cost and reorganise run (run 4) takes chain 11:
@@ -284,7 +286,7 @@ commands as needed. Records made by hand have no token usage.
 
 ## The runs in the report
 
-Every run used Claude Sonnet 5.5 in six chains. Its analysis plan was written before its first agent call and has not
+Every 5×5 run used Claude Sonnet 5.5 in six chains. Its analysis plan was written before its first agent call and has not
 been changed since.
 
 | Run | Settings | Code | Analysis plan | Data |
@@ -295,14 +297,14 @@ been changed since.
 | 4. Cost without hallways | no hallways, every change has a price, medium effort | `25e3cef` | `paper/ANALYSIS_PLAN_cost.md` | `runs_cost/` |
 | 5. Cost with hallways, run twice | hallways, every change has a price, medium effort | `25e3cef` | `paper/ANALYSIS_PLAN_cost_hallways.md` | `runs_cost_hallways/`, `runs_cost_hallways_2/` |
 
-The code on `main` is the code of the cost runs. The report's Reproducibility section gives the commands to repeat
+The cost runs used the code at `25e3cef`; the code on `main` has changed since. The report's Reproducibility section gives the commands to repeat
 each run at its commit.
 
 ## Results
 
 ```
 .venv/bin/python -m house.experiment --runs runs_new report    # one data folder
-.venv/bin/python paper/build_report.py                         # REPORT.md, from every data folder
+.venv/bin/python paper/build_report.py                         # REPORT.md, from the 5×5 data folders
 ```
 
 `report` prints, per chain and averaged over chains, the tries and the four scores of every step with the cost of

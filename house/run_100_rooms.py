@@ -13,7 +13,7 @@ it. Each start runs the chain of the house given, or else the next one that is
 not done (houses 1 to 4 in turn), and stops when that chain is done. It can be stopped at any call: every call is saved as it comes back, and the next
 start carries on with the call after the last one saved.
 
-A chain starts from a seed house (runs_100_rooms/seeds/house<N>.txt) and makes these calls, in this order:
+A chain starts from a seed house (<runs folder>/seeds/house<N>.txt, or --seed-runs) and makes these calls, in this order:
   all00, step01, all01, step02, all02, ..., step28, all28, step29, step30
 stepK adds one room to the house left by step K-1 (the seed house for step01), bedroom and bathroom in turn;
 allK adds every room still missing, in one request, to the house left by step K (the seed house for all00).

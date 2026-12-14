@@ -1,4 +1,4 @@
-"""One saved record per POST /script: everything needed to analyse the run later."""
+"""One saved record per script sent: everything needed to analyse the run later."""
 from __future__ import annotations
 
 import json

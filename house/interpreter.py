@@ -2,7 +2,7 @@
 
 Policy: if any line fails to parse, or any command cannot be carried out, the whole script is
 rejected and the house stays as it was. Everything else is built, even if it breaks the rules.
-Removing and replacing are free; nothing is priced.
+The script's cost is recorded (commands.PRICES); it never stops a command.
 """
 from __future__ import annotations
 

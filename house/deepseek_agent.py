@@ -1,9 +1,10 @@
-"""Standalone adapter for DeepSeek's Anthropic-compatible API, with thinking disabled.
+"""Standalone adapter for DeepSeek's Anthropic-compatible API, with thinking at the effort given.
 
     ask_deepseek(prompt) -> Reply
 
 The experiment's Claude Code calls carry a system wrapper and an environment message. This adapter sends only the
-system line and the prompt, sets thinking: {"type": "disabled"}, and records agent_cli "deepseek-api".
+system line and the prompt, enables thinking at the effort given (disabled when none is given), and records
+agent_cli "deepseek-api".
 """
 from __future__ import annotations
 

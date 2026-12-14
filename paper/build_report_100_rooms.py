@@ -27,7 +27,8 @@ SCORES = ("corridor_rooms", "privacy_order", "walking_distance", "compactness")
 NAMES = ("Corridor rooms", "Privacy order", "Walking distance", "Compactness")
 DIGITS = {"corridor_rooms": 0, "privacy_order": 4, "walking_distance": 2, "compactness": 0}
 MODELS = {"sonnet55": "Sonnet 5.5", "opus55": "Opus 5.5", "fable52": "Fable 5.2", "gpt6luna": "GPT-6 Luna",
-          "gpt62sol": "GPT-6.2 Sol", "gpt62astra": "GPT-6.2 Astra", "deepseekflash": "DeepSeek flash",
+          "gpt62sol": "GPT-6.2 Sol", "gpt62astra": "GPT-6.2 Astra", "gpt63astra": "GPT-6.3 Astra",
+          "deepseekflash": "DeepSeek flash",
           "deepseekv4pro": "DeepSeek V4 Pro"}
 CHECKS = {("runs_100_rooms_refactor_cost", "opus55", 17)}   # repeats run as a check, told in sentences, in no table
 KINDS = (("step", "Step by step"), ("all", "All at once"))
@@ -84,6 +85,7 @@ class Run:
             m = LABEL.match(r["label"])
             if r["accepted"] and r["valid"]:
                 self.calls[(m[1], int(m[3]), int(m[4]), m[2])][(m[5], int(m[6]))] = r
+        self.every_record = records          # the checks included: Appendices F and G count them
         is_check = lambda model, chain: (folder, model, chain) in CHECKS
         self.records = [r for r in records if not is_check(LABEL.match(r["label"])[1], int(LABEL.match(r["label"])[4]))]
         self.checks = sorted(c for c in self.calls if is_check(c[0], c[2]))
@@ -280,8 +282,9 @@ T["r1_final_opus"] = final_table(r1, ["opus55"])
 T["r1_final_fable"] = final_table(r1, ["fable52"])
 T["r1_final_sol"] = final_table(r1, ["gpt62sol"])
 T["r1_final_astra"] = final_table(r1, ["gpt62astra"])
-T["r1_changes"] = change_table(r1, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "deepseekflash"], hallways=True)
-T["r1_tries"] = tries_table(r1, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "deepseekflash"])
+T["r1_final_astra63"] = final_table(r1, ["gpt63astra"])
+T["r1_changes"] = change_table(r1, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "gpt63astra", "deepseekflash"], hallways=True)
+T["r1_tries"] = tries_table(r1, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "gpt63astra", "deepseekflash"])
 T["r1_along"] = along_tables(r1)
 seed_sc = {h: r1.seed_score(h) for h in range(1, 5)}
 step30 = {c[1]: r1.scores(c, "step", 30) for c in S1}
@@ -410,8 +413,9 @@ T["r3_final_opus"] = final_table(r3, ["opus55"])
 T["r3_final_fable"] = final_table(r3, ["fable52"])
 T["r3_final_pro"] = final_table(r3, ["deepseekv4pro"])
 T["r3_final_sol"] = final_table(r3, ["gpt62sol"])
-T["r3_changes"] = change_table(r3, ["sonnet55", "opus55", "fable52", "gpt62sol", "deepseekflash", "deepseekv4pro"], hallways=True)
-T["r3_tries"] = tries_table(r3, ["sonnet55", "opus55", "fable52", "gpt62sol", "deepseekflash", "deepseekv4pro"])
+T["r3_final_astra63"] = final_table(r3, ["gpt63astra"])
+T["r3_changes"] = change_table(r3, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt63astra", "deepseekflash", "deepseekv4pro"], hallways=True)
+T["r3_tries"] = tries_table(r3, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt63astra", "deepseekflash", "deepseekv4pro"])
 T["r3_along"] = along_tables(r3)
 
 sc3 = lambda c, kind, k, score: r3.scores(c, kind, k)[score]
@@ -500,8 +504,9 @@ T["r4_final_opus"] = final_table(r4, ["opus55"])
 T["r4_final_fable"] = final_table(r4, ["fable52"])
 T["r4_final_sol"] = final_table(r4, ["gpt62sol"])
 T["r4_final_astra"] = final_table(r4, ["gpt62astra"])
-T["r4_changes"] = change_table(r4, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "deepseekflash"], hallways=True)
-T["r4_tries"] = tries_table(r4, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "deepseekflash"])
+T["r4_final_astra63"] = final_table(r4, ["gpt63astra"])
+T["r4_changes"] = change_table(r4, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "gpt63astra", "deepseekflash"], hallways=True)
+T["r4_tries"] = tries_table(r4, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "gpt63astra", "deepseekflash"])
 T["r4_along"] = along_tables(r4)
 pair_counts(r4, S4, "r4_s")
 assert (T["r4_s_corr_lower"], T["r4_s_corr_higher"]) == ("one", "three"), "run 4: Sonnet step 30 had fewer corridor rooms in one house, more in three"
@@ -542,8 +547,9 @@ T["r5_final_opus"] = final_table(r5, ["opus55"])
 T["r5_final_fable"] = final_table(r5, ["fable52"])
 T["r5_final_sol"] = final_table(r5, ["gpt62sol"])
 T["r5_final_astra"] = final_table(r5, ["gpt62astra"])
-T["r5_changes"] = change_table(r5, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "deepseekflash"], hallways=True)
-T["r5_tries"] = tries_table(r5, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "deepseekflash"])
+T["r5_final_astra63"] = final_table(r5, ["gpt63astra"])
+T["r5_changes"] = change_table(r5, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "gpt63astra", "deepseekflash"], hallways=True)
+T["r5_tries"] = tries_table(r5, ["sonnet55", "opus55", "fable52", "gpt62sol", "gpt62astra", "gpt63astra", "deepseekflash"])
 T["r5_along"] = along_tables(r5)
 s5_pairs = [(c, r5.scores(c, "step", 30), r5.scores(c, "all", 0)) for c in S5]
 assert all(abs(a["corridor_rooms"] - b["corridor_rooms"]) <= 2 and abs(a["walking_distance"] - b["walking_distance"]) < 0.15
@@ -816,8 +822,8 @@ assert all(corr(r4, c) == [0, 0, 0] for c in O4), "run 4: all the Opus houses en
 assert [corr(r5, c) for c in SOL[5]] == [[0, 0, 0], [1, 0, 0], [0, 0, 0]], "run 5: Sol's houses 0 corridor rooms, except house 2 step 30 with one"
 assert corr(r5, AST[5][0]) == [61, 55, 64], "run 5: Astra's corridor rooms 61, 55 and 64"
 assert [firsts(r5, c) for c in SOL[5]] == [[36, 36], [39, 39], [8, 12]], "run 5: Sol's first step 36/39/8%, first all-at-once 36/39/12%"
-assert round(100 * max(most_refactored(r5, m) for m in MODELS if m != "gpt62sol" and any(c[0] == m for c in r5.chains)), 1) == 2.4, \
-    "run 5: no agent of another model removed more than 2.4%"
+assert round(100 * max(most_refactored(r5, m) for m in MODELS if m not in ("gpt62sol", "gpt63astra") and any(c[0] == m for c in r5.chains)), 1) == 2.4, \
+    "run 5: apart from GPT-6.3 Astra, no agent of another model removed more than 2.4%"
 assert max(c[0] for kind, _ in KINDS for c in r5.changes("gpt62astra", kind)) == 1, "run 5: no Astra agent removed more than one room"
 assert (st.median(script_costs(r5, "gpt62sol", "step")), max(script_costs(r5, "gpt62sol", "step"))) == (19, 525), "run 5: Sol step cost median 19, max 525"
 assert st.median(script_costs(r5, "gpt62astra", "step")) == 5, "run 5: Astra's median step cost 5"
@@ -827,6 +833,108 @@ assert all(max(corr(run, c)) <= 1 for n, run in ((1, r1), (3, r3), (4, r4), (5, 
     "abstract and conclusion: every Sol house ended with 0 or 1 corridor rooms"
 assert [v for _, v in big(r4, o17["high"], "step")] == [37, 21, 36, 20, 13], "conclusion: the high check refactored 37, 21, 36, 20 and 13%"
 T["r5_a_all_hall"] = "%.2f" % st.mean(c[2] for c in r5.changes("gpt62astra", "all"))
+
+# ---- GPT-6.3 Astra: every figure the run sections give
+A63 = {n: [c for c in run.chains if c[0] == "gpt63astra"] for n, run in ((1, r1), (3, r3), (4, r4), (5, r5))}
+assert {n: [(c[1], c[2]) for c in v] for n, v in A63.items()} == {n: [(1, 26)] for n in (1, 3, 4, 5)}, "GPT-6.3 Astra: chain 26, house 1, runs 1, 3, 4 and 5"
+assert all(complete(run, A63[n]) for n, run in ((1, r1), (3, r3), (4, r4), (5, r5))), "every GPT-6.3 Astra chain has all 59 houses"
+a63_versions = {r["agent_version"] for run in (r1, r3, r4, r5) for r in run.records if r["label"].startswith("gpt63astra")}
+assert len(a63_versions) == 1, "one Codex version for GPT-6.3 Astra"
+T["codex63_version"] = a63_versions.pop().split()[-1]
+a1, a3, a4, a5 = A63[1][0], A63[3][0], A63[4][0], A63[5][0]
+# run 1
+assert corr(r1, a1) == [0, 0, 0], "run 1: every GPT-6.3 Astra house has 0 corridor rooms"
+assert big(r1, a1, "step") == [(1, 72), (23, 34)] and big(r1, a1, "all") == [(0, 69), (17, 10)], \
+    "run 1: GPT-6.3 Astra refactored at step 1 (72%) and step 23 (34%), all at once from the seed (69%) and from step 17 (10%)"
+# run 3
+assert corr(r3, a3) == [0, 0, 0] and r3.scores(a3, "step", 30)["walking_distance"] < r3.scores(a3, "all", 0)["walking_distance"], \
+    "run 3: every GPT-6.3 Astra house has 0 corridor rooms, and step 30 is shorter to walk than all at once from the seed"
+assert big(r3, a3, "step") == [(1, 75), (17, 36), (29, 13)], "run 3: GPT-6.3 Astra refactored at steps 1, 17 and 29: 75%, 36% and 13%"
+a3_all = big(r3, a3, "all")
+assert len(a3_all) == 10 and a3_all[0] == (0, 72) and (min(v for _, v in a3_all[1:]), max(v for _, v in a3_all[1:])) == (11, 24), \
+    "run 3: 10 GPT-6.3 Astra all-at-once agents refactored, the first 72%, the others 11-24%"
+# run 4
+assert corr(r4, a4) == [0, 0, 0], "run 4: every GPT-6.3 Astra house has 0 corridor rooms"
+assert big(r4, a4, "step") == [(1, 40)] and big(r4, a4, "all") == [(0, 40)], "run 4: GPT-6.3 Astra refactored once, 40% and 40%"
+assert st.median(script_costs(r4, "gpt63astra", "step")) == 20.5 and sum(1 for c in r4.changes("gpt63astra", "step") if c[0]) == 29, \
+    "run 4: 29 of GPT-6.3 Astra's steps removed a room, median step cost 20.5"
+# run 5
+assert corr(r5, a5) == [72, 0, 70], "run 5: GPT-6.3 Astra's corridor rooms 72, 0 and 70"
+assert r5.scores(a5, "step", 30)["walking_distance"] < r5.scores(a5, "all", 0)["walking_distance"], "run 5: GPT-6.3 Astra's step 30 shorter to walk than from the seed"
+assert max(c[0] for c in r5.changes("gpt63astra", "step")) == 0, "run 5: no GPT-6.3 Astra step removed a room"
+assert big(r5, a5, "all") == [(0, 35), (13, 38)] and r5.scores(a5, "all", 13)["corridor_rooms"] == 0, \
+    "run 5: two GPT-6.3 Astra all-at-once agents refactored, from the seed (35%) and from step 13 (38%), both leaving 0 corridor rooms"
+a5_kept = [r5.scores(a5, "all", k)["corridor_rooms"] for k in range(LAST_ALL + 1) if k not in (0, 13)]
+assert (min(a5_kept), max(a5_kept)) == (58, 79), "run 5: the other GPT-6.3 Astra all-at-once houses had 58-79 corridor rooms"
+assert (st.median(script_costs(r5, "gpt63astra", "step")), max(script_costs(r5, "gpt63astra", "step"))) == (5, 9), \
+    "run 5: GPT-6.3 Astra's step cost median 5, max 9"
+assert max(c[2] for c in r5.changes("gpt63astra", "step")) == 0, "run 5: no GPT-6.3 Astra step built a hallway"
+T["r5_a63_all_hall"] = "%.2f" % st.mean(c[2] for c in r5.changes("gpt63astra", "all"))
+
+
+# ---- Appendices F and G: the 30 one-room steps of every house 1 chain that has them all, every try, the checks included
+def step_tokens(r):
+    """A try's input and output tokens; input counts the cached tokens a harness reports apart from it."""
+    if r.get("agent_cli") == "github-copilot-cli":     # the last Copilot accounting snapshot that has both counts
+        usage = [e["data"]["accountingSnapshot"]["modelMetrics"].get(r["model"], {}).get("usage", {})
+                 for e in r["agent_metadata"]["copilot_usage_events"] if "accountingSnapshot" in e.get("data", {})]
+        usage = [u for u in usage if "inputTokens" in u and "outputTokens" in u][-1]
+        return usage["inputTokens"], usage["outputTokens"]
+    u = r["agent_usage"]
+    cli = r.get("agent_cli", "claude-code")
+    cached = (0 if cli == "codex-cli" else                         # Codex's input already counts them
+              u["cache_read_input_tokens"] if cli == "deepseek-api" else   # the adapter's input already counts cache writes
+              u["cache_read_input_tokens"] + u["cache_creation_input_tokens"])
+    return u["input_tokens"] + cached, u["output_tokens"]
+
+
+def step_totals(run):
+    """(model, effort) -> per chain: (chain, tries, input tokens, output tokens, milliseconds or None)."""
+    tries = defaultdict(list)
+    for r in run.every_record:
+        m = LABEL.match(r["label"])
+        if m[3] == "1" and m[5] == "step":
+            tries[m[1], m[2], int(m[4])].append(r)
+    out = defaultdict(list)
+    for (model, effort, chain), rs in sorted(tries.items()):
+        if all(("step", k) in run.calls[model, 1, chain, effort] for k in range(1, 31)):
+            tokens = [step_tokens(r) for r in rs]
+            ms = [r.get("call_duration_ms") for r in rs]
+            out[model, effort].append((chain, len(rs), sum(i for i, _ in tokens), sum(o for _, o in tokens),
+                                       None if None in ms else sum(ms)))
+    return out
+
+
+def clock(ms):
+    m, s = divmod(round(ms / 1000), 60)
+    return "%d:%02d:%02d" % (m // 60, m % 60, s) if m >= 60 else "%d:%02d" % (m, s)
+
+
+def span(values, show):
+    """The lowest and highest of the values, or the one value, or a dash."""
+    if not values:
+        return "–"
+    low, high = show(min(values)), show(max(values))
+    return low if low == high else "%s–%s" % (low, high)
+
+
+STEP_TOTALS = [step_totals(run) for run in (r1, r2, r3, r4, r5)]
+ROW_ORDER = ("gpt63astra", "gpt62astra", "gpt62sol", "gpt6luna", "sonnet55", "opus55", "fable52", "deepseekflash", "deepseekv4pro")
+pairs = sorted({key for totals in STEP_TOTALS for key in totals}, key=lambda k: (ROW_ORDER.index(k[0]), k[1] != "medium"))
+head = ("Model", "Effort", "Run 1", "Run 2", "Run 3", "Run 4", "Run 5")
+kthousands = lambda n: "%.1f" % (n / 1000)
+tokens, times = [head], [head]
+for model, effort in pairs:
+    chains = [totals.get((model, effort), []) for totals in STEP_TOTALS]
+    tokens.append((MODELS[model], effort.title()) + tuple(
+        "%s / %s" % (span([c[2] for c in cs], kthousands), span([c[3] for c in cs], kthousands)) if cs else "–" for cs in chains))
+    times.append((MODELS[model], effort.title()) + tuple(span([c[4] for c in cs if c[4] is not None], clock) for cs in chains))
+T["step_tokens"], T["step_times"] = md(tokens), md(times)
+timed = lambda n, model, effort: {c[0]: (c[1], clock(c[4])) for c in STEP_TOTALS[n - 1][model, effort] if c[4] is not None}
+assert timed(1, "fable52", "medium") == {13: (32, "6:21"), 17: (33, "7:20")}, "Appendix G: Fable's run 1 chains 13 and 17"
+assert timed(4, "opus55", "medium") == {9: (30, "16:53"), 17: (32, "19:58")}, "Appendix G: Opus's run 4 chains 9 and 17 at medium effort"
+assert sorted(timed(2, "sonnet55", "medium")) == [9] and not timed(2, "gpt6luna", "medium"), "Appendix G: run 2 Sonnet timed in chain 9 only, Luna not timed"
+assert [c[0] for c in STEP_TOTALS[0]["sonnet55", "medium"] if c[4] is None] == [1], "Appendix G: run 1 Sonnet chain 1 has no timings"
 
 
 for k in ("r1_versions", "r2_s_versions", "r3_s_versions", "r4_s_versions", "r5_s_versions"):

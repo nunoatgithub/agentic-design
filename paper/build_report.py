@@ -1,8 +1,8 @@
-"""Builds REPORT.md from paper/REPORT.template.md and the saved runs in runs/.
+"""Builds REPORT.md from paper/REPORT.template.md and the saved runs of the 5×5 grid.
 
     python paper/build_report.py
 
-Every number in the report is computed here from the saved records, following paper/ANALYSIS_PLAN.md.
+Every number in the report is computed here from the saved records, following the analysis plans in paper/.
 """
 import itertools
 import math
