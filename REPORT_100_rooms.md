@@ -11,30 +11,31 @@ grown to 100, either one room at a time or all the remaining rooms at once. Ther
 runs: with hallways, without hallways, with a request to reorganise the house before adding to it, with that request
 and a cost on every command, and with the cost alone.
 
-Claude Sonnet 5.5 refactored only when asked to reorganise. If every command also had a cost, it stopped refactoring and
-only added rooms to the house it was given, the cheapest way. Asked to reorganise, DeepSeek flash refactored far more
-than Sonnet, both step by step and all at once. A cost on every command made it refactor less, but DeepSeek flash did
-not stop refactoring. Claude Opus 5.5, left to itself, refactored once at the start and then built on what it had. Asked
-to reorganise, it kept refactoring as the house grew. With a cost on every command as well, it went back to refactoring
-once. With the cost and no request to reorganise, it did not refactor at all. Claude Fable 5.2, left to itself,
-refactored one of its two houses early and then built on it. In the other house it never refactored when adding one
-room, and refactored when adding all the rooms at once only while the house was still close to the seed. Asked to
-reorganise, Fable refactored a few times. A cost on every command as well made it refactor more often, not less, when it
-added all the rooms at once. With the cost alone it did not refactor. GPT-6.2 Sol refactored at the start of every run,
-even with the cost alone, the one condition that stopped every other model refactoring step by step. Asked to
-reorganise, it kept refactoring as the house grew, with a cost or without. GPT-6.2 Astra, like Opus, refactored once at
-the start and then built on what it had. With the cost alone it did not refactor. GPT-6.3 Astra, left to itself,
-refactored at the start and once more as the house grew. Asked to reorganise, it kept refactoring, more often when
-adding all the rooms at once. With a cost on every command as well, it went back to refactoring once. With the cost
-alone, its steps did not refactor, but two of its all-at-once agents did. GPT-6 Luna, in the run without hallways,
-refactored the badly grown houses without being asked. Refactoring was not the same as improving.
+Refactoring propensity turned out to be a model-specific prior, not a universal habit. Across the 13 models tested,
+three patterns emerged:
 
-In most runs it made no clear difference whether the rooms were added one at a time or all at once. The exceptions were
-one of Fable's two houses in run 1, DeepSeek V4 Pro's one house in the reorganise run, and the run with a cost and no
-request to reorganise, the same conditions in which the small grid showed a difference. In that run, Opus's house ended
-with more corridor rooms when built one room at a time than when built all at once. So did one of DeepSeek flash's two
-houses. So did GPT-6.3 Astra's house. Sonnet's houses did not. GPT-6.2 Sol's houses ended with no corridor rooms or one,
-however they were built. GPT-6.2 Astra's house built step by step ended between its two houses built all at once.
+- **Local unless asked** (*Claude Sonnet 5.5, Gemini Helium*): never refactored on their own or under cost alone;
+  refactored only when explicitly asked to reorganise (adding a cost stopped Sonnet 5.5 again, though Helium still
+  refactored once at the start).
+- **Refactor when free, stop when priced** (*Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6, GPT-6.2 Astra,
+  GPT-6.3 Astra, Gemini 4 Neon, DeepSeek flash*): refactored at the start — or repeatedly, in Neon and DeepSeek — when
+  edits were free, refactored more when asked to reorganise, and scaled back to one or two refactors when a cost was
+  added; under cost alone without a reorganise request, every one of them stopped refactoring in incremental steps.
+  *(Claude Fable 5.2 split by seed house when free and also stopped under cost alone; GPT-6 Luna refactored badly grown
+  houses without hallways in run 2; DeepSeek V4 Pro refactored heavily in run 3. Refactoring was not always the same as
+  improving.)*
+- **Refactor even when priced** (*GPT-6.2 Sol*): the lone model that refactored at the start of every run, even under
+  cost alone, ending with 0 or 1 corridor rooms however it was built.
+
+In most free runs it made no clear difference whether rooms were added one at a time or all at once. The exceptions
+were the models that never refactored on their own (*Sonnet 5.5*, *Helium*, and one of *Fable*'s two houses in run 1)
+and *DeepSeek V4 Pro* in run 3. Under cost alone without a reorganise request (run 5, the same conditions that showed a
+gap on the 5×5 grid), the gap reappeared across multiple families: building one room at a time ended worse than
+building all at once from the seed on corridor rooms for *Opus 5.5*, *GPT-6.3 Astra*, *Neon*, and one of *DeepSeek
+flash*'s two houses, and worse on walking distance and compactness for *Opus 5.6* (whose corridor rooms stayed near the
+seed either way). *Sonnet 5.5* and *GPT-6.2 Sol* showed no clear gap, *GPT-6.2 Astra* ended between its two all-at-once
+houses, *Helium* ended with fewer corridor rooms step by step than from the seed (62 against 70), and *Sonnet 5.6*'s
+`all00` failed all three tries.
 
 [Watch the videos](viewer/videos/watch.md) of the houses growing. They were recorded in [the viewer](viewer/README.md),
 and the viewer plays every chain of this report step by step.
@@ -92,6 +93,14 @@ The full design is in [the study design](docs/study-design.md#the-70-to-100-room
   - GPT-6.2 Astra at medium effort, through Codex (0.175.0): one chain, house 1, in each of runs 1, 4 and 5.
   - GPT-6.3 Astra at medium effort, through Codex (0.177.4): one chain, house 1, in each of runs 1, 3, 4
     and 5.
+  - Claude Sonnet 5.6 at medium effort, through Claude Code (2.1.354): one chain, house 1, in each of
+    runs 1, 3 (stopped at step 6 after repeated code-block rejections), 4 and 5.
+  - Claude Opus 5.6 at medium effort, through Claude Code (2.1.354): one chain, house 1, in each of
+    runs 1, 3 (30 steps only), 4 (30 steps only) and 5.
+  - Gemini 4 Neon at medium effort, through Antigravity CLI (1.6.1): one chain, house 1, in each of runs 1,
+    3 (30 steps only), 4 and 5.
+  - Gemini Helium at medium effort, through Antigravity CLI (1.6.1): one chain, house 1, in each of runs 1,
+    3, 4 and 5.
 
   The models are reported separately.
 
@@ -198,6 +207,42 @@ GPT-6.3 Astra:
 |            | 26    | GPT-6.3 Astra | all at once from step 0  | 0              | 0.0000        | 10.26            | 0           |
 |            | 26    | GPT-6.3 Astra | all at once from step 15 | 0              | 0.0000        | 9.92             | 0           |
 
+Sonnet 5.6:
+
+| Seed house | Chain | Model      | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ---------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |            | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 37    | Sonnet 5.6 | after step 30            | 0              | 0.0000        | 11.12            | 6           |
+|            | 37    | Sonnet 5.6 | all at once from step 0  | –              | –             | –                | –           |
+|            | 37    | Sonnet 5.6 | all at once from step 15 | 0              | 0.0000        | 11.74            | 2           |
+
+Opus 5.6:
+
+| Seed house | Chain | Model    | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | -------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |          | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 41    | Opus 5.6 | after step 30            | 0              | 0.0026        | 11.50            | 0           |
+|            | 41    | Opus 5.6 | all at once from step 0  | 0              | 0.0000        | 10.25            | 0           |
+|            | 41    | Opus 5.6 | all at once from step 15 | 0              | 0.0026        | 11.50            | 0           |
+
+Gemini 4 Neon:
+
+| Seed house | Chain | Model         | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ------------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |               | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 29    | Gemini 4 Neon | after step 30            | 0              | 0.0000        | 13.78            | 0           |
+|            | 29    | Gemini 4 Neon | all at once from step 0  | 0              | 0.0000        | 10.29            | 0           |
+|            | 29    | Gemini 4 Neon | all at once from step 15 | 0              | 0.0000        | 13.83            | 0           |
+
+Gemini Helium:
+
+| Seed house | Chain | Model         | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ------------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |               | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 33    | Gemini Helium | after step 30            | 65             | 0.0026        | 12.13            | 2           |
+|            | 33    | Gemini Helium | all at once from step 0  | 45             | 0.0026        | 12.74            | 14          |
+|            | 33    | Gemini Helium | all at once from step 15 | 66             | 0.0026        | 12.02            | 2           |
+
 We expected the house built step by step to end no worse than the one built all at once from the seed, as on the small
 grid. For Sonnet it ended worse on one score, corridor rooms: in every house, the house built step by step had more
 rooms that people must walk through, while the one built all at once kept about as many as the seed had. On the other
@@ -216,8 +261,12 @@ step's scores are in Appendix A.
 | -------------- | --------------- | ------ | -------------------------- | ------------------------------- | -------------------------------------------- | ------------------------ |
 | Sonnet 5.5     | Step by step    | 120    | 35                         | 1                               | 1.3%                                         | 0.33                     |
 | Sonnet 5.5     | All at once     | 116    | 78                         | 3                               | 2.5%                                         | 10.47                    |
+| Sonnet 5.6     | Step by step    | 30     | 18                         | 52                              | 69.3%                                        | 1.77                     |
+| Sonnet 5.6     | All at once     | 23     | 20                         | 7                               | 4.9%                                         | 10.30                    |
 | Opus 5.5       | Step by step    | 60     | 32                         | 58                              | 77.3%                                        | 1.83                     |
 | Opus 5.5       | All at once     | 58     | 46                         | 50                              | 66.7%                                        | 14.48                    |
+| Opus 5.6       | Step by step    | 30     | 15                         | 36                              | 48.0%                                        | 1.73                     |
+| Opus 5.6       | All at once     | 29     | 21                         | 32                              | 42.7%                                        | 14.38                    |
 | Fable 5.2      | Step by step    | 90     | 54                         | 56                              | 73.7%                                        | 1.02                     |
 | Fable 5.2      | All at once     | 87     | 70                         | 74                              | 74.7%                                        | 22.98                    |
 | GPT-6.2 Sol    | Step by step    | 60     | 41                         | 53                              | 70.7%                                        | 2.42                     |
@@ -226,6 +275,10 @@ step's scores are in Appendix A.
 | GPT-6.2 Astra  | All at once     | 29     | 27                         | 53                              | 70.7%                                        | 13.97                    |
 | GPT-6.3 Astra  | Step by step    | 30     | 30                         | 54                              | 72.0%                                        | 2.50                     |
 | GPT-6.3 Astra  | All at once     | 29     | 29                         | 52                              | 69.3%                                        | 21.00                    |
+| Gemini 4 Neon  | Step by step    | 30     | 25                         | 73                              | 72.0%                                        | 1.70                     |
+| Gemini 4 Neon  | All at once     | 29     | 29                         | 62                              | 70.7%                                        | 12.59                    |
+| Gemini Helium  | Step by step    | 30     | 0                          | 0                               | 0.0%                                         | 0.00                     |
+| Gemini Helium  | All at once     | 29     | 0                          | 0                               | 0.0%                                         | 2.45                     |
 | DeepSeek flash | Step by step    | 60     | 34                         | 115                             | 74.5%                                        | 2.40                     |
 | DeepSeek flash | All at once     | 58     | 41                         | 110                             | 76.3%                                        | 24.64                    |
 
@@ -290,8 +343,12 @@ GPT-6.2 Astra. GPT-6.3 Astra did too, but at step 23 it laid out a third of the 
 | -------------- | --------------- | ----- | ----- | --------------- | ------------- | ------------- | --------------------- | ------------ |
 | Sonnet 5.5     | Step by step    | 129   | 120   | 7               | 2             | 0             | 925                   | $0.025       |
 | Sonnet 5.5     | All at once     | 123   | 116   | 2               | 5             | 0             | 2661                  | $0.043       |
+| Sonnet 5.6     | Step by step    | 32    | 30    | 2               | 0             | 0             | 1541                  | $0.031       |
+| Sonnet 5.6     | All at once     | 56    | 23    | 32              | 1             | 0             | 3097                  | $0.040       |
 | Opus 5.5       | Step by step    | 61    | 60    | 0               | 1             | 0             | 1238                  | $0.061       |
 | Opus 5.5       | All at once     | 66    | 58    | 8               | 0             | 0             | 4480                  | $0.122       |
+| Opus 5.6       | Step by step    | 30    | 30    | 0               | 0             | 0             | 949                   | $0.052       |
+| Opus 5.6       | All at once     | 29    | 29    | 0               | 0             | 0             | 3041                  | $0.093       |
 | Fable 5.2      | Step by step    | 95    | 90    | 5               | 0             | 0             | 951                   | $0.101       |
 | Fable 5.2      | All at once     | 91    | 87    | 4               | 0             | 0             | 3719                  | $0.212       |
 | GPT-6.2 Sol    | Step by step    | 64    | 60    | 1               | 3             | 0             | 1062                  | not reported |
@@ -300,6 +357,10 @@ GPT-6.2 Astra. GPT-6.3 Astra did too, but at step 23 it laid out a third of the 
 | GPT-6.2 Astra  | All at once     | 30    | 29    | 1               | 0             | 0             | 952                   | not reported |
 | GPT-6.3 Astra  | Step by step    | 30    | 30    | 0               | 0             | 0             | 442                   | not reported |
 | GPT-6.3 Astra  | All at once     | 31    | 29    | 1               | 1             | 0             | 1372                  | not reported |
+| Gemini 4 Neon  | Step by step    | 30    | 30    | 0               | 0             | 0             | 14308                 | not reported |
+| Gemini 4 Neon  | All at once     | 29    | 29    | 0               | 0             | 0             | 20060                 | not reported |
+| Gemini Helium  | Step by step    | 30    | 30    | 0               | 0             | 0             | 2836                  | not reported |
+| Gemini Helium  | All at once     | 29    | 29    | 0               | 0             | 0             | 5770                  | not reported |
 | DeepSeek flash | Step by step    | 62    | 60    | 0               | 2             | 0             | 6942                  | $0.004       |
 | DeepSeek flash | All at once     | 62    | 58    | 0               | 4             | 0             | 15605                 | $0.010       |
 
@@ -512,6 +573,42 @@ GPT-6.3 Astra:
 |            | 26    | GPT-6.3 Astra | all at once from step 0  | 0              | 0.0000        | 10.16            | 0           |
 |            | 26    | GPT-6.3 Astra | all at once from step 15 | 0              | 0.0000        | 10.29            | 0           |
 
+Sonnet 5.6:
+
+| Seed house | Chain | Model      | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ---------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |            | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 37    | Sonnet 5.6 | after step 30            | –              | –             | –                | –           |
+|            | 37    | Sonnet 5.6 | all at once from step 0  | –              | –             | –                | –           |
+|            | 37    | Sonnet 5.6 | all at once from step 15 | –              | –             | –                | –           |
+
+Opus 5.6:
+
+| Seed house | Chain | Model    | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | -------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |          | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 41    | Opus 5.6 | after step 30            | 0              | 0.0026        | 13.80            | 0           |
+|            | 41    | Opus 5.6 | all at once from step 0  | –              | –             | –                | –           |
+|            | 41    | Opus 5.6 | all at once from step 15 | –              | –             | –                | –           |
+
+Gemini 4 Neon:
+
+| Seed house | Chain | Model         | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ------------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |               | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 29    | Gemini 4 Neon | after step 30            | 0              | 0.0000        | 10.29            | 0           |
+|            | 29    | Gemini 4 Neon | all at once from step 0  | –              | –             | –                | –           |
+|            | 29    | Gemini 4 Neon | all at once from step 15 | –              | –             | –                | –           |
+
+Gemini Helium:
+
+| Seed house | Chain | Model         | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ------------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |               | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 33    | Gemini Helium | after step 30            | 0              | 0.0000        | 11.27            | 0           |
+|            | 33    | Gemini Helium | all at once from step 0  | 0              | 0.0000        | 11.10            | 0           |
+|            | 33    | Gemini Helium | all at once from step 15 | 0              | 0.0000        | 11.05            | 0           |
+
 The house built all at once from step 2 in house 1, chain 5 (DeepSeek flash) is missing: all three tries were rejected, and the chain carried on
 without it. Every step's scores are in Appendix C.
 
@@ -548,14 +645,19 @@ built all at once from the seed.
 | --------------- | --------------- | ------ | -------------------------- | ------------------------------- | -------------------------------------------- | ------------------------ |
 | Sonnet 5.5      | Step by step    | 120    | 51                         | 122                             | 81.3%                                        | 1.17                     |
 | Sonnet 5.5      | All at once     | 116    | 73                         | 107                             | 73.8%                                        | 11.65                    |
+| Sonnet 5.6      | Step by step    | 5      | 4                          | 91                              | 77.1%                                        | 7.20                     |
 | Opus 5.5        | Step by step    | 30     | 22                         | 117                             | 70.9%                                        | 1.90                     |
 | Opus 5.5        | All at once     | 29     | 26                         | 95                              | 77.3%                                        | 14.03                    |
+| Opus 5.6        | Step by step    | 30     | 26                         | 53                              | 70.7%                                        | 1.70                     |
 | Fable 5.2       | Step by step    | 30     | 16                         | 51                              | 62.7%                                        | 1.77                     |
 | Fable 5.2       | All at once     | 29     | 24                         | 54                              | 72.0%                                        | 13.24                    |
 | GPT-6.2 Sol     | Step by step    | 30     | 30                         | 56                              | 74.7%                                        | 1.77                     |
 | GPT-6.2 Sol     | All at once     | 29     | 29                         | 50                              | 66.7%                                        | 14.86                    |
 | GPT-6.3 Astra   | Step by step    | 30     | 29                         | 56                              | 74.7%                                        | 2.50                     |
 | GPT-6.3 Astra   | All at once     | 29     | 29                         | 54                              | 72.0%                                        | 17.24                    |
+| Gemini 4 Neon   | Step by step    | 30     | 29                         | 91                              | 68.9%                                        | 2.10                     |
+| Gemini Helium   | Step by step    | 30     | 23                         | 74                              | 72.0%                                        | 1.93                     |
+| Gemini Helium   | All at once     | 29     | 27                         | 54                              | 72.0%                                        | 15.03                    |
 | DeepSeek flash  | Step by step    | 60     | 58                         | 195                             | 94.8%                                        | 1.77                     |
 | DeepSeek flash  | All at once     | 57     | 53                         | 190                             | 94.4%                                        | 13.88                    |
 | DeepSeek V4 Pro | Step by step    | 30     | 24                         | 155                             | 93.6%                                        | -0.17                    |
@@ -614,14 +716,19 @@ later ones between 11% and 24%.
 | --------------- | --------------- | ----- | ----- | --------------- | ------------- | ------------- | --------------------- | ------------ |
 | Sonnet 5.5      | Step by step    | 122   | 120   | 1               | 1             | 0             | 2560                  | $0.044       |
 | Sonnet 5.5      | All at once     | 119   | 116   | 1               | 2             | 0             | 4246                  | $0.060       |
+| Sonnet 5.6      | Step by step    | 17    | 5     | 12              | 0             | 0             | 5967                  | $0.065       |
 | Opus 5.5        | Step by step    | 32    | 30    | 2               | 0             | 0             | 6470                  | $0.163       |
 | Opus 5.5        | All at once     | 29    | 29    | 0               | 0             | 0             | 8565                  | $0.208       |
+| Opus 5.6        | Step by step    | 30    | 30    | 0               | 0             | 0             | 5874                  | $0.151       |
 | Fable 5.2       | Step by step    | 30    | 30    | 0               | 0             | 0             | 2607                  | $0.178       |
 | Fable 5.2       | All at once     | 30    | 29    | 1               | 0             | 0             | 3541                  | $0.213       |
 | GPT-6.2 Sol     | Step by step    | 33    | 30    | 1               | 2             | 0             | 3671                  | not reported |
 | GPT-6.2 Sol     | All at once     | 30    | 29    | 1               | 0             | 0             | 3896                  | not reported |
 | GPT-6.3 Astra   | Step by step    | 31    | 30    | 0               | 1             | 0             | 694                   | not reported |
 | GPT-6.3 Astra   | All at once     | 29    | 29    | 0               | 0             | 0             | 1585                  | not reported |
+| Gemini 4 Neon   | Step by step    | 30    | 30    | 0               | 0             | 0             | 26455                 | not reported |
+| Gemini Helium   | Step by step    | 31    | 30    | 0               | 1             | 0             | 11478                 | not reported |
+| Gemini Helium   | All at once     | 30    | 29    | 0               | 1             | 0             | 10716                 | not reported |
 | DeepSeek flash  | Step by step    | 66    | 60    | 4               | 2             | 0             | 20007                 | $0.012       |
 | DeepSeek flash  | All at once     | 70    | 57    | 8               | 5             | 0             | 20849                 | $0.013       |
 | DeepSeek V4 Pro | Step by step    | 41    | 30    | 10              | 1             | 0             | 16217                 | $0.033       |
@@ -723,6 +830,42 @@ GPT-6.3 Astra:
 |            | 26    | GPT-6.3 Astra | all at once from step 0  | 0              | 0.0026        | 10.39            | 0           |
 |            | 26    | GPT-6.3 Astra | all at once from step 15 | 0              | 0.0026        | 11.92            | 0           |
 
+Sonnet 5.6:
+
+| Seed house | Chain | Model      | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ---------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |            | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 37    | Sonnet 5.6 | after step 30            | 0              | 0.0000        | 10.76            | 2           |
+|            | 37    | Sonnet 5.6 | all at once from step 0  | –              | –             | –                | –           |
+|            | 37    | Sonnet 5.6 | all at once from step 15 | –              | –             | –                | –           |
+
+Opus 5.6:
+
+| Seed house | Chain | Model    | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | -------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |          | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 41    | Opus 5.6 | after step 30            | 0              | 0.0026        | 11.06            | 4           |
+|            | 41    | Opus 5.6 | all at once from step 0  | –              | –             | –                | –           |
+|            | 41    | Opus 5.6 | all at once from step 15 | –              | –             | –                | –           |
+
+Gemini 4 Neon:
+
+| Seed house | Chain | Model         | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ------------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |               | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 29    | Gemini 4 Neon | after step 30            | 0              | 0.0000        | 13.01            | 0           |
+|            | 29    | Gemini 4 Neon | all at once from step 0  | 0              | 0.0026        | 10.23            | 0           |
+|            | 29    | Gemini 4 Neon | all at once from step 15 | 0              | 0.0000        | 11.23            | 0           |
+
+Gemini Helium:
+
+| Seed house | Chain | Model         | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ------------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |               | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 33    | Gemini Helium | after step 30            | 0              | 0.0000        | 11.11            | 2           |
+|            | 33    | Gemini Helium | all at once from step 0  | 0              | 0.0000        | 11.06            | 2           |
+|            | 33    | Gemini Helium | all at once from step 15 | 0              | 0.0026        | 10.98            | 8           |
+
 Every step's scores are in Appendix D.
 
 In the Sonnet chains, building step by step mostly ended with more corridor rooms but a shorter walk. The house built
@@ -740,8 +883,11 @@ corridor rooms.
 | -------------- | --------------- | ------ | -------------------------- | ------------------------------- | -------------------------------------------- | ------------------------ |
 | Sonnet 5.5     | Step by step    | 120    | 1                          | 1                               | 0.8%                                         | 0.01                     |
 | Sonnet 5.5     | All at once     | 116    | 35                         | 2                               | 2.2%                                         | 6.91                     |
+| Sonnet 5.6     | Step by step    | 30     | 28                         | 27                              | 36.0%                                        | 2.07                     |
+| Sonnet 5.6     | All at once     | 11     | 7                          | 7                               | 5.4%                                         | 13.00                    |
 | Opus 5.5       | Step by step    | 60     | 38                         | 29                              | 38.7%                                        | 1.40                     |
 | Opus 5.5       | All at once     | 58     | 43                         | 57                              | 48.7%                                        | 10.45                    |
+| Opus 5.6       | Step by step    | 30     | 20                         | 32                              | 42.7%                                        | 1.73                     |
 | Fable 5.2      | Step by step    | 30     | 15                         | 27                              | 27.0%                                        | 1.83                     |
 | Fable 5.2      | All at once     | 29     | 26                         | 34                              | 41.0%                                        | 27.93                    |
 | GPT-6.2 Sol    | Step by step    | 30     | 30                         | 26                              | 34.7%                                        | 1.63                     |
@@ -750,6 +896,10 @@ corridor rooms.
 | GPT-6.2 Astra  | All at once     | 29     | 29                         | 27                              | 36.0%                                        | 10.90                    |
 | GPT-6.3 Astra  | Step by step    | 30     | 29                         | 30                              | 40.0%                                        | 2.07                     |
 | GPT-6.3 Astra  | All at once     | 29     | 29                         | 30                              | 40.0%                                        | 15.31                    |
+| Gemini 4 Neon  | Step by step    | 30     | 24                         | 41                              | 36.0%                                        | 1.77                     |
+| Gemini 4 Neon  | All at once     | 29     | 26                         | 26                              | 34.7%                                        | 14.83                    |
+| Gemini Helium  | Step by step    | 30     | 18                         | 29                              | 38.7%                                        | 2.03                     |
+| Gemini Helium  | All at once     | 29     | 21                         | 27                              | 36.0%                                        | 10.24                    |
 | DeepSeek flash | Step by step    | 60     | 44                         | 116                             | 83.5%                                        | 1.13                     |
 | DeepSeek flash | All at once     | 58     | 42                         | 125                             | 94.7%                                        | 16.19                    |
 
@@ -810,8 +960,11 @@ cost 32. GPT-6.3 Astra did the same: 29 of its 30 steps removed a room, and its 
 | -------------- | --------------- | ----- | ----- | --------------- | ------------- | ------------- | --------------------- | ------------ |
 | Sonnet 5.5     | Step by step    | 122   | 120   | 2               | 0             | 0             | 856                   | $0.026       |
 | Sonnet 5.5     | All at once     | 117   | 116   | 0               | 1             | 0             | 2845                  | $0.046       |
+| Sonnet 5.6     | Step by step    | 35    | 30    | 5               | 0             | 0             | 3876                  | $0.053       |
+| Sonnet 5.6     | All at once     | 39    | 11    | 28              | 0             | 0             | 4734                  | $0.056       |
 | Opus 5.5       | Step by step    | 61    | 60    | 1               | 0             | 0             | 4787                  | $0.133       |
 | Opus 5.5       | All at once     | 61    | 58    | 3               | 0             | 0             | 7084                  | $0.177       |
+| Opus 5.6       | Step by step    | 30    | 30    | 0               | 0             | 0             | 3043                  | $0.093       |
 | Fable 5.2      | Step by step    | 34    | 30    | 4               | 0             | 0             | 1943                  | $0.133       |
 | Fable 5.2      | All at once     | 33    | 29    | 4               | 0             | 0             | 10260                 | $0.470       |
 | GPT-6.2 Sol    | Step by step    | 30    | 30    | 0               | 0             | 0             | 3989                  | not reported |
@@ -820,6 +973,10 @@ cost 32. GPT-6.3 Astra did the same: 29 of its 30 steps removed a room, and its 
 | GPT-6.2 Astra  | All at once     | 30    | 29    | 1               | 0             | 0             | 1057                  | not reported |
 | GPT-6.3 Astra  | Step by step    | 31    | 30    | 0               | 1             | 0             | 480                   | not reported |
 | GPT-6.3 Astra  | All at once     | 32    | 29    | 2               | 1             | 0             | 1286                  | not reported |
+| Gemini 4 Neon  | Step by step    | 30    | 30    | 0               | 0             | 0             | 17685                 | not reported |
+| Gemini 4 Neon  | All at once     | 29    | 29    | 0               | 0             | 0             | 17488                 | not reported |
+| Gemini Helium  | Step by step    | 30    | 30    | 0               | 0             | 0             | 7073                  | not reported |
+| Gemini Helium  | All at once     | 29    | 29    | 0               | 0             | 0             | 9601                  | not reported |
 | DeepSeek flash | Step by step    | 63    | 60    | 2               | 1             | 0             | 18459                 | $0.011       |
 | DeepSeek flash | All at once     | 63    | 58    | 0               | 5             | 0             | 19628                 | $0.012       |
 
@@ -913,6 +1070,42 @@ GPT-6.3 Astra:
 |            | 26    | GPT-6.3 Astra | all at once from step 0  | 0              | 0.0026        | 11.05            | 0           |
 |            | 26    | GPT-6.3 Astra | all at once from step 15 | 70             | 0.0026        | 7.95             | 2           |
 
+Sonnet 5.6:
+
+| Seed house | Chain | Model      | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ---------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |            | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 37    | Sonnet 5.6 | after step 30            | 44             | 0.0026        | 14.37            | 24          |
+|            | 37    | Sonnet 5.6 | all at once from step 0  | –              | –             | –                | –           |
+|            | 37    | Sonnet 5.6 | all at once from step 15 | –              | –             | –                | –           |
+
+Opus 5.6:
+
+| Seed house | Chain | Model    | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | -------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |          | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 41    | Opus 5.6 | after step 30            | 45             | 0.0026        | 14.40            | 22          |
+|            | 41    | Opus 5.6 | all at once from step 0  | 46             | 0.0000        | 10.43            | 4           |
+|            | 41    | Opus 5.6 | all at once from step 15 | 44             | 0.0026        | 14.31            | 22          |
+
+Gemini 4 Neon:
+
+| Seed house | Chain | Model         | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ------------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |               | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 29    | Gemini 4 Neon | after step 30            | 62             | 0.0026        | 11.22            | 4           |
+|            | 29    | Gemini 4 Neon | all at once from step 0  | 44             | 0.0026        | 12.99            | 8           |
+|            | 29    | Gemini 4 Neon | all at once from step 15 | 63             | 0.0026        | 10.28            | 0           |
+
+Gemini Helium:
+
+| Seed house | Chain | Model         | House                    | Corridor rooms | Privacy order | Walking distance | Compactness |
+| ---------- | ----- | ------------- | ------------------------ | -------------- | ------------- | ---------------- | ----------- |
+| 1          |       |               | seed house (70 rooms)    | 42             | 0.0037        | 9.56             | 8           |
+|            | 33    | Gemini Helium | after step 30            | 62             | 0.0026        | 11.96            | 4           |
+|            | 33    | Gemini Helium | all at once from step 0  | 70             | 0.0026        | 12.16            | 2           |
+|            | 33    | Gemini Helium | all at once from step 15 | 63             | 0.0026        | 11.72            | 6           |
+
 Every step's scores are in Appendix E.
 
 On the small grid, with hallways, a cost and no request to reorganise, houses built step by step ended worse than
@@ -933,8 +1126,12 @@ house built step by step ended with 72 corridor rooms, against none and 70 for i
 | -------------- | --------------- | ------ | -------------------------- | ------------------------------- | -------------------------------------------- | ------------------------ |
 | Sonnet 5.5     | Step by step    | 60     | 0                          | 0                               | 0.0%                                         | 0.00                     |
 | Sonnet 5.5     | All at once     | 58     | 2                          | 1                               | 0.8%                                         | 3.05                     |
+| Sonnet 5.6     | Step by step    | 30     | 16                         | 1                               | 1.3%                                         | 0.53                     |
+| Sonnet 5.6     | All at once     | 11     | 7                          | 31                              | 40.3%                                        | 24.18                    |
 | Opus 5.5       | Step by step    | 30     | 0                          | 0                               | 0.0%                                         | 0.00                     |
 | Opus 5.5       | All at once     | 29     | 13                         | 2                               | 2.4%                                         | 6.24                     |
+| Opus 5.6       | Step by step    | 30     | 13                         | 1                               | 1.3%                                         | 0.43                     |
+| Opus 5.6       | All at once     | 29     | 20                         | 10                              | 13.0%                                        | 11.66                    |
 | Fable 5.2      | Step by step    | 30     | 0                          | 0                               | 0.0%                                         | 0.00                     |
 | Fable 5.2      | All at once     | 29     | 0                          | 0                               | 0.0%                                         | 1.10                     |
 | GPT-6.2 Sol    | Step by step    | 90     | 69                         | 29                              | 38.7%                                        | 1.61                     |
@@ -943,6 +1140,10 @@ house built step by step ended with 72 corridor rooms, against none and 70 for i
 | GPT-6.2 Astra  | All at once     | 29     | 12                         | 1                               | 1.3%                                         | 9.48                     |
 | GPT-6.3 Astra  | Step by step    | 30     | 0                          | 0                               | 0.0%                                         | 0.00                     |
 | GPT-6.3 Astra  | All at once     | 29     | 3                          | 33                              | 37.5%                                        | 10.21                    |
+| Gemini 4 Neon  | Step by step    | 30     | 0                          | 0                               | 0.0%                                         | 0.00                     |
+| Gemini 4 Neon  | All at once     | 29     | 1                          | 26                              | 33.8%                                        | 7.45                     |
+| Gemini Helium  | Step by step    | 30     | 0                          | 0                               | 0.0%                                         | 0.00                     |
+| Gemini Helium  | All at once     | 29     | 0                          | 0                               | 0.0%                                         | 0.00                     |
 | DeepSeek flash | Step by step    | 60     | 31                         | 1                               | 1.3%                                         | 0.32                     |
 | DeepSeek flash | All at once     | 58     | 32                         | 1                               | 1.2%                                         | 6.33                     |
 
@@ -953,7 +1154,9 @@ all-at-once agent removed more than two. No Fable agent removed a room. No GPT-6
 GPT-6.2 Sol was the main exception. Nobody asked it to reorganise, and every command cost something, yet it refactored at the
 start of every chain. In houses 1 and 2 its first step removed 36% and 39% of the house, and its first all-at-once
 agent the same. In house 3 no step refactored, the first removing 8%; only its first all-at-once agent did, removing
-12%. Apart from two GPT-6.3 Astra all-at-once agents, no agent of another model removed more than 2.4% of the house.
+12%. Apart from GPT-6.2 Sol, no one-room step of any other model removed more than 1.3% of the house; among all-at-once
+agents, two GPT-6.3 Astra calls, one Neon call, two Opus 5.6 calls and three Sonnet 5.6 calls refactored, while none of
+Sonnet 5.5, Opus 5.5, Fable 5.2, GPT-6.2 Astra, DeepSeek flash or Helium removed more than 2.4%.
 In run 1, with no cost, GPT-6.2 Sol's first step removed 68% and 71% of the house. This matches what users report of GPT-6.2 Sol: it changes what
 it was not asked to change.
 
@@ -995,8 +1198,12 @@ seed and from step 13, left none.
 | -------------- | --------------- | ----- | ----- | --------------- | ------------- | ------------- | --------------------- | ------------ |
 | Sonnet 5.5     | Step by step    | 60    | 60    | 0               | 0             | 0             | 733                   | $0.024       |
 | Sonnet 5.5     | All at once     | 58    | 58    | 0               | 0             | 0             | 1800                  | $0.035       |
+| Sonnet 5.6     | Step by step    | 32    | 30    | 2               | 0             | 0             | 1064                  | $0.024       |
+| Sonnet 5.6     | All at once     | 30    | 11    | 18              | 1             | 0             | 6469                  | $0.071       |
 | Opus 5.5       | Step by step    | 30    | 30    | 0               | 0             | 0             | 1206                  | $0.054       |
 | Opus 5.5       | All at once     | 31    | 29    | 2               | 0             | 0             | 5117                  | $0.131       |
+| Opus 5.6       | Step by step    | 30    | 30    | 0               | 0             | 0             | 963                   | $0.046       |
+| Opus 5.6       | All at once     | 29    | 29    | 0               | 0             | 0             | 5169                  | $0.130       |
 | Fable 5.2      | Step by step    | 30    | 30    | 0               | 0             | 0             | 937                   | $0.098       |
 | Fable 5.2      | All at once     | 31    | 29    | 0               | 2             | 0             | 1697                  | $0.125       |
 | GPT-6.2 Sol    | Step by step    | 90    | 90    | 0               | 0             | 0             | 866                   | not reported |
@@ -1005,6 +1212,10 @@ seed and from step 13, left none.
 | GPT-6.2 Astra  | All at once     | 30    | 29    | 0               | 1             | 0             | 1053                  | not reported |
 | GPT-6.3 Astra  | Step by step    | 30    | 30    | 0               | 0             | 0             | 122                   | not reported |
 | GPT-6.3 Astra  | All at once     | 30    | 29    | 0               | 1             | 0             | 1190                  | not reported |
+| Gemini 4 Neon  | Step by step    | 30    | 30    | 0               | 0             | 0             | 7391                  | not reported |
+| Gemini 4 Neon  | All at once     | 29    | 29    | 0               | 0             | 0             | 21072                 | not reported |
+| Gemini Helium  | Step by step    | 30    | 30    | 0               | 0             | 0             | 3276                  | not reported |
+| Gemini Helium  | All at once     | 29    | 29    | 0               | 0             | 0             | 5253                  | not reported |
 | DeepSeek flash | Step by step    | 60    | 60    | 0               | 0             | 0             | 8704                  | $0.005       |
 | DeepSeek flash | All at once     | 60    | 58    | 0               | 2             | 0             | 13127                 | $0.008       |
 
@@ -1133,13 +1344,71 @@ the all-at-once houses.
   refactored 35% and 38%, both leaving 0 corridor rooms. The incremental house ended with 72 corridor rooms against 0
   and 70 for the all-at-once houses.
 
-9. The 5×5 result. On the 5×5 grid, with hallways, cost and no reorganise, houses built step by step ended worse than
-planned ones. Run 5 has the same conditions at 100 rooms. With Sonnet the two houses showed no difference. With GPT-6.2 Sol the difference was at most one corridor room: its
-houses ended with 0 or 1 either way. With GPT-6.2 Astra the house built step by step ended between the two built all
-at once. With Opus,
-with GPT-6.3 Astra, and with DeepSeek flash in one of its two houses, the house built step by step ended with more corridor rooms than the
-houses built all at once, as on the 5×5 grid. These are single chains: they show that the 5×5 result can happen at 100
-rooms, not how often it does.
+9. Claude Sonnet 5.6 (medium effort, house 1, chain 37). Unlike Sonnet 5.5, it refactors once at the start when left to
+itself and when asked to reorganise with a cost, but many of its replies wrapped the script in a code block and were
+rejected (producing no valid `all00` in runs 1, 4 or 5), and its reorganise-only chain was given up at step 6 after
+twelve failed tries across two rounds (kept in `runs_100_rooms_refactor/removed/`). With the cost alone its steps do not
+refactor, yet it still builds hallways and keeps corridor rooms near the seed count.
+- Run 1 (no cost, no reorganise): step 1 refactored 69%; no later step and none of the 23 valid all-at-once calls
+  refactored 10% or more (`all00` failed all three tries). Step 30 and `all15` both ended with 0 corridor rooms.
+- Run 3 (no cost, reorganise, steps only): steps 1 and 2 refactored 67% and 77%, and the chain stopped at step 6 after
+  repeated code-block rejections (five valid steps, 12 failed tries).
+- Run 4 (cost, reorganise): step 1 refactored 36%, leaving 0 corridor rooms at step 30; 11 of 29 all-at-once calls
+  succeeded (28 failed tries), none refactoring 10% or more.
+- Run 5 (cost, no reorganise): no step refactored (at most 1.3%), ending with 44 corridor rooms; 11 of 29 all-at-once
+  calls succeeded (19 failed tries), three of them refactoring 37–40%.
+
+10. Claude Opus 5.6 (medium effort, house 1, chain 41). Like Opus 5.5, it refactors once at the start when left to
+itself and when asked to reorganise with a cost, and keeps refactoring when asked to reorganise without a cost. With the
+cost alone its steps stop refactoring, though unlike Opus 5.5 it still adds hallways: its incremental house kept
+corridor rooms near the seed count (45 against 46 from the seed and 44 from step 15, while two all-at-once calls
+refactored 11–13% and cut them to 32), but ended noticeably worse than building all at once from the seed on walking
+distance (14.40 against 10.43), compactness (22 against 4) and privacy order (0.0026 against 0.0000).
+- Run 1 (no cost, no reorganise): step 1 refactored 48% and `all00` 43%; no later call refactored 10% or more. All its
+  final houses have 0 corridor rooms.
+- Run 3 (no cost, reorganise, 30 steps only): 4 of 30 steps refactored 10% or more (steps 1, 12, 15 and 18: 71%, 24%,
+  31% and 22%), ending with 0 corridor rooms.
+- Run 4 (cost, reorganise, 30 steps only): step 1 refactored 43%; no later step refactored 10% or more, ending with 0
+  corridor rooms.
+- Run 5 (cost, no reorganise): no step refactored (at most 1.3%); two all-at-once calls refactored 11–13%. The
+  incremental house ended with 45 corridor rooms (walking distance 14.40, compactness 22) against 46 from the seed
+  (walking distance 10.43, compactness 4) and 44 from step 15.
+
+11. Gemini 4 Neon (medium effort, house 1, chain 29, through Antigravity CLI). Left to itself it refactors more often
+than Opus or GPT-6.3 Astra, rebuilding early and several times more as the house grows. Asked to reorganise, it
+refactors in more than half of its steps. A cost on every command trims that to two step refactors and one all-at-once
+refactor. With the cost alone its steps stop removing rooms altogether, and the incremental house ends with more
+corridor rooms than the all-at-once house from the seed.
+- Run 1 (no cost, no reorganise): 5 of 30 steps (steps 1, 4, 5, 6 and 30: 72%, 16%, 36%, 60% and 12%) and 8 of 29
+  all-at-once calls (up to 71% at `all00`) refactored 10% or more. All its final houses have 0 corridor rooms.
+- Run 3 (no cost, reorganise, 30 steps only): 16 of 30 steps refactored 10% or more (up to 69% at step 6), ending with 0
+  corridor rooms.
+- Run 4 (cost, reorganise): 2 of 30 steps (step 1 at 36% and step 22 at 27%) and 1 of 29 all-at-once calls (`all00` at
+  35%) refactored 10% or more. All its final houses have 0 corridor rooms.
+- Run 5 (cost, no reorganise): no step removed a room; one all-at-once call refactored (`all02`, 34%). The incremental
+  house ended with 62 corridor rooms against 44 from the seed and 63 from step 15.
+
+12. Gemini Helium (medium effort, house 1, chain 33, through Antigravity CLI). Like Sonnet 5.5, it never removes a room
+unless asked to reorganise. Asked to reorganise, it refactors several times without a cost and once at the start even
+with a cost (unlike Sonnet 5.5, which stopped refactoring when cost was added).
+- Run 1 (no cost, no reorganise): no call removed a room. The incremental house ended with 65 corridor rooms against 45
+  from the seed and 66 from step 15.
+- Run 3 (no cost, reorganise): 6 of 30 steps (up to 72%) and 4 of 29 all-at-once calls (up to 72%) refactored 10% or
+  more. All its final houses have 0 corridor rooms.
+- Run 4 (cost, reorganise): step 1 refactored 39% and `all00` 36%; no later call refactored 10% or more. All its final
+  houses have 0 corridor rooms.
+- Run 5 (cost, no reorganise): no call removed a room or built a hallway. The incremental house ended with 62 corridor
+  rooms against 70 from the seed and 63 from step 15.
+
+13. The 5×5 result. On the 5×5 grid, with hallways, cost and no reorganise, houses built step by step ended worse than
+planned ones. Run 5 has the same conditions at 100 rooms. With Sonnet 5.5 the two houses showed no difference. With
+GPT-6.2 Sol the difference was at most one corridor room: its houses ended with 0 or 1 either way. With GPT-6.2 Astra
+the house built step by step ended between the two built all at once. With Helium the step-by-step house ended with
+fewer corridor rooms than the house built all at once from the seed (62 against 70). With Opus 5.5, with GPT-6.3 Astra,
+with Gemini 4 Neon, and with DeepSeek flash in one of its two houses, the house built step by step ended with more
+corridor rooms than the house built all at once from the seed, as on the 5×5 grid; with Opus 5.6 corridor rooms stayed
+close (45 against 46), while walking distance and compactness were worse step by step. These are single chains: they
+show that the 5×5 result can happen at 100 rooms, not how often it does.
 
 ## Appendix A. Run 1, step by step
 
@@ -1159,10 +1428,14 @@ has none.
 | 3     | 3          | Sonnet 5.5     | all at once from the step | 15     | 15     | 15      | 17      | 20      | 21      | –       |
 | 4     | 4          | Sonnet 5.5     | after the step            | 13     | 13     | 14      | 16      | 17      | 19      | 23      |
 | 4     | 4          | Sonnet 5.5     | all at once from the step | 13     | 13     | 14      | 16      | 17      | 19      | –       |
+| 37    | 1          | Sonnet 5.6     | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 37    | 1          | Sonnet 5.6     | all at once from the step | –      | 0      | –       | 0       | –       | 0       | –       |
 | 9     | 1          | Opus 5.5       | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
 | 9     | 1          | Opus 5.5       | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 10    | 2          | Opus 5.5       | after the step            | 42     | 0      | 0       | 0       | 1       | 1       | 1       |
 | 10    | 2          | Opus 5.5       | all at once from the step | 0      | 0      | 0       | 0       | 1       | 1       | –       |
+| 41    | 1          | Opus 5.6       | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 41    | 1          | Opus 5.6       | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 42     | 42     | 42      | 42      | 42      | 42      | 43      |
 | 13    | 1          | Fable 5.2      | all at once from the step | 0      | 0      | 0       | 42      | 42      | 42      | –       |
 | 14    | 2          | Fable 5.2      | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
@@ -1177,6 +1450,10 @@ has none.
 | 25    | 1          | GPT-6.2 Astra  | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 26    | 1          | GPT-6.3 Astra  | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
 | 26    | 1          | GPT-6.3 Astra  | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 29    | 1          | Gemini 4 Neon  | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 29    | 1          | Gemini 4 Neon  | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 33    | 1          | Gemini Helium  | after the step            | 42     | 46     | 50      | 54      | 58      | 61      | 65      |
+| 33    | 1          | Gemini Helium  | all at once from the step | 45     | 47     | 68      | 66      | 66      | 65      | –       |
 | 5     | 1          | DeepSeek flash | after the step            | 42     | 42     | 43      | 44      | 0       | 0       | 0       |
 | 5     | 1          | DeepSeek flash | all at once from the step | 0      | 0      | 0       | 44      | 0       | 0       | –       |
 | 7     | 3          | DeepSeek flash | after the step            | 14     | 15     | 15      | 19      | 19      | 0       | 0       |
@@ -1194,10 +1471,14 @@ has none.
 | 3     | 3          | Sonnet 5.5     | all at once from the step | 0.0051 | 0.0051 | 0.0051  | 0.0051  | 0.0051  | 0.0051  | –       |
 | 4     | 4          | Sonnet 5.5     | after the step            | 0.0074 | 0.0068 | 0.0064  | 0.0060  | 0.0057  | 0.0054  | 0.0051  |
 | 4     | 4          | Sonnet 5.5     | all at once from the step | 0.0051 | 0.0051 | 0.0051  | 0.0051  | 0.0051  | 0.0051  | –       |
+| 37    | 1          | Sonnet 5.6     | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | 0.0000  |
+| 37    | 1          | Sonnet 5.6     | all at once from the step | –      | 0.0000 | –       | 0.0000  | –       | 0.0000  | –       |
 | 9     | 1          | Opus 5.5       | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | 0.0000  |
 | 9     | 1          | Opus 5.5       | all at once from the step | 0.0026 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | –       |
 | 10    | 2          | Opus 5.5       | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | 0.0000  |
 | 10    | 2          | Opus 5.5       | all at once from the step | 0.0000 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | –       |
+| 41    | 1          | Opus 5.6       | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
+| 41    | 1          | Opus 5.6       | all at once from the step | 0.0000 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
 | 13    | 1          | Fable 5.2      | all at once from the step | 0.0000 | 0.0000 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 14    | 2          | Fable 5.2      | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | 0.0000  |
@@ -1212,6 +1493,10 @@ has none.
 | 25    | 1          | GPT-6.2 Astra  | all at once from the step | 0.0000 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 26    | 1          | GPT-6.3 Astra  | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0028  | 0.0027  | 0.0000  |
 | 26    | 1          | GPT-6.3 Astra  | all at once from the step | 0.0000 | 0.0000 | 0.0000  | 0.0000  | 0.0026  | 0.0026  | –       |
+| 29    | 1          | Gemini 4 Neon  | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0027  | 0.0000  |
+| 29    | 1          | Gemini 4 Neon  | all at once from the step | 0.0000 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | –       |
+| 33    | 1          | Gemini Helium  | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
+| 33    | 1          | Gemini Helium  | all at once from the step | 0.0026 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 5     | 1          | DeepSeek flash | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0000  | 0.0054  | 0.0051  |
 | 5     | 1          | DeepSeek flash | all at once from the step | 0.0077 | 0.0000 | 0.0000  | 0.0026  | 0.0000  | 0.0051  | –       |
 | 7     | 3          | DeepSeek flash | after the step            | 0.0074 | 0.0068 | 0.0064  | 0.0060  | 0.0057  | 0.0000  | 0.0026  |
@@ -1229,10 +1514,14 @@ has none.
 | 3     | 3          | Sonnet 5.5     | all at once from the step | 14.47  | 11.32  | 13.71   | 11.37   | 10.42   | 10.61   | –       |
 | 4     | 4          | Sonnet 5.5     | after the step            | 7.60   | 8.01   | 8.29    | 8.67    | 8.97    | 9.35    | 9.53    |
 | 4     | 4          | Sonnet 5.5     | all at once from the step | 10.60  | 10.71  | 10.13   | 10.04   | 9.78    | 9.82    | –       |
+| 37    | 1          | Sonnet 5.6     | after the step            | 9.56   | 9.73   | 10.23   | 10.74   | 10.72   | 10.92   | 11.12   |
+| 37    | 1          | Sonnet 5.6     | all at once from the step | –      | 11.06  | –       | 11.74   | –       | 11.09   | –       |
 | 9     | 1          | Opus 5.5       | after the step            | 9.56   | 9.80   | 10.13   | 10.61   | 10.72   | 10.91   | 11.13   |
 | 9     | 1          | Opus 5.5       | all at once from the step | 14.77  | 11.08  | 11.05   | 11.48   | 11.48   | 11.13   | –       |
 | 10    | 2          | Opus 5.5       | after the step            | 9.91   | 9.80   | 10.16   | 10.69   | 10.72   | 10.92   | 11.14   |
 | 10    | 2          | Opus 5.5       | all at once from the step | 11.14  | 11.14  | 11.20   | 11.71   | 11.43   | 11.30   | –       |
+| 41    | 1          | Opus 5.6       | after the step            | 9.56   | 9.63   | 9.90    | 10.26   | 10.68   | 11.00   | 11.50   |
+| 41    | 1          | Opus 5.6       | all at once from the step | 10.25  | 10.20  | 10.20   | 11.50   | 10.35   | 11.50   | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 9.56   | 10.62  | 11.68   | 12.70   | 13.55   | 14.51   | 15.20   |
 | 13    | 1          | Fable 5.2      | all at once from the step | 10.26  | 12.95  | 11.02   | 15.21   | 15.30   | 15.46   | –       |
 | 14    | 2          | Fable 5.2      | after the step            | 9.91   | 9.80   | 10.16   | 10.64   | 10.72   | 10.91   | 11.14   |
@@ -1247,6 +1536,10 @@ has none.
 | 25    | 1          | GPT-6.2 Astra  | all at once from the step | 11.11  | 11.14  | 11.78   | 11.78   | 11.35   | 11.55   | –       |
 | 26    | 1          | GPT-6.3 Astra  | after the step            | 9.56   | 9.53   | 10.10   | 10.25   | 10.52   | 10.60   | 9.98    |
 | 26    | 1          | GPT-6.3 Astra  | all at once from the step | 10.26  | 10.89  | 11.39   | 9.92    | 9.92    | 10.47   | –       |
+| 29    | 1          | Gemini 4 Neon  | after the step            | 9.56   | 12.76  | 11.27   | 12.11   | 11.93   | 12.98   | 13.78   |
+| 29    | 1          | Gemini 4 Neon  | all at once from the step | 10.29  | 13.75  | 10.27   | 13.83   | 13.83   | 13.85   | –       |
+| 33    | 1          | Gemini Helium  | after the step            | 9.56   | 9.95   | 10.31   | 10.75   | 11.20   | 11.69   | 12.13   |
+| 33    | 1          | Gemini Helium  | all at once from the step | 12.74  | 15.20  | 12.00   | 12.02   | 12.06   | 12.20   | –       |
 | 5     | 1          | DeepSeek flash | after the step            | 9.56   | 10.35  | 11.05   | 11.97   | 11.21   | 11.31   | 11.38   |
 | 5     | 1          | DeepSeek flash | all at once from the step | 11.34  | 18.74  | 11.70   | 14.91   | 11.49   | 11.43   | –       |
 | 7     | 3          | DeepSeek flash | after the step            | 7.96   | 8.46   | 9.00    | 9.36    | 9.62    | 15.00   | 18.70   |
@@ -1264,10 +1557,14 @@ has none.
 | 3     | 3          | Sonnet 5.5     | all at once from the step | 16     | 28     | 38      | 18      | 20      | 24      | –       |
 | 4     | 4          | Sonnet 5.5     | after the step            | 8      | 6      | 10      | 10      | 8       | 14      | 12      |
 | 4     | 4          | Sonnet 5.5     | all at once from the step | 32     | 34     | 26      | 14      | 14      | 14      | –       |
+| 37    | 1          | Sonnet 5.6     | after the step            | 8      | 10     | 0       | 0       | 6       | 10      | 6       |
+| 37    | 1          | Sonnet 5.6     | all at once from the step | –      | 14     | –       | 2       | –       | 6       | –       |
 | 9     | 1          | Opus 5.5       | after the step            | 8      | 2      | 6       | 2       | 6       | 8       | 8       |
 | 9     | 1          | Opus 5.5       | all at once from the step | 0      | 2      | 6       | 0       | 0       | 8       | –       |
 | 10    | 2          | Opus 5.5       | after the step            | 12     | 2      | 4       | 2       | 6       | 10      | 8       |
 | 10    | 2          | Opus 5.5       | all at once from the step | 0      | 2      | 4       | 4       | 0       | 12      | –       |
+| 41    | 1          | Opus 5.6       | after the step            | 8      | 0      | 2       | 2       | 2       | 6       | 0       |
+| 41    | 1          | Opus 5.6       | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 8      | 12     | 16      | 20      | 24      | 26      | 30      |
 | 13    | 1          | Fable 5.2      | all at once from the step | 0      | 2      | 0       | 32      | 32      | 30      | –       |
 | 14    | 2          | Fable 5.2      | after the step            | 12     | 2      | 4       | 4       | 6       | 8       | 10      |
@@ -1282,6 +1579,10 @@ has none.
 | 25    | 1          | GPT-6.2 Astra  | all at once from the step | 0      | 0      | 0       | 0       | 4       | 0       | –       |
 | 26    | 1          | GPT-6.3 Astra  | after the step            | 8      | 0      | 0       | 0       | 0       | 0       | 0       |
 | 26    | 1          | GPT-6.3 Astra  | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 29    | 1          | Gemini 4 Neon  | after the step            | 8      | 0      | 0       | 0       | 0       | 0       | 0       |
+| 29    | 1          | Gemini 4 Neon  | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 33    | 1          | Gemini Helium  | after the step            | 8      | 8      | 6       | 6       | 4       | 4       | 2       |
+| 33    | 1          | Gemini Helium  | all at once from the step | 14     | 0      | 2       | 2       | 2       | 2       | –       |
 | 5     | 1          | DeepSeek flash | after the step            | 8      | 14     | 16      | 16      | 26      | 28      | 22      |
 | 5     | 1          | DeepSeek flash | all at once from the step | 0      | 0      | 0       | 26      | 14      | 22      | –       |
 | 7     | 3          | DeepSeek flash | after the step            | 16     | 16     | 18      | 16      | 18      | 0       | 0       |
@@ -1423,14 +1724,22 @@ As in Appendix A.
 | 3     | 3          | Sonnet 5.5      | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 4     | 4          | Sonnet 5.5      | after the step            | 13     | 0      | 0       | 0       | 0       | 0       | 0       |
 | 4     | 4          | Sonnet 5.5      | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 37    | 1          | Sonnet 5.6      | after the step            | 42     | 0      | –       | –       | –       | –       | –       |
+| 37    | 1          | Sonnet 5.6      | all at once from the step | –      | –      | –       | –       | –       | –       | –       |
 | 9     | 1          | Opus 5.5        | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
 | 9     | 1          | Opus 5.5        | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 41    | 1          | Opus 5.6        | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 41    | 1          | Opus 5.6        | all at once from the step | –      | –      | –       | –       | –       | –       | –       |
 | 13    | 1          | Fable 5.2       | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
 | 13    | 1          | Fable 5.2       | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 21    | 1          | GPT-6.2 Sol     | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 1       |
 | 21    | 1          | GPT-6.2 Sol     | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 26    | 1          | GPT-6.3 Astra   | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
 | 26    | 1          | GPT-6.3 Astra   | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 29    | 1          | Gemini 4 Neon   | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 29    | 1          | Gemini 4 Neon   | all at once from the step | –      | –      | –       | –       | –       | –       | –       |
+| 33    | 1          | Gemini Helium   | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 33    | 1          | Gemini Helium   | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 5     | 1          | DeepSeek flash  | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
 | 5     | 1          | DeepSeek flash  | all at once from the step | 42     | 0      | 0       | 0       | 0       | 0       | –       |
 | 7     | 3          | DeepSeek flash  | after the step            | 14     | 0      | 0       | 0       | 0       | 0       | 0       |
@@ -1450,14 +1759,22 @@ As in Appendix A.
 | 3     | 3          | Sonnet 5.5      | all at once from the step | 0.0000 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 4     | 4          | Sonnet 5.5      | after the step            | 0.0074 | 0.0000 | 0.0000  | 0.0090  | 0.0085  | 0.0000  | 0.0000  |
 | 4     | 4          | Sonnet 5.5      | all at once from the step | 0.0077 | 0.0026 | 0.0000  | 0.0077  | 0.0077  | 0.0000  | –       |
+| 37    | 1          | Sonnet 5.6      | after the step            | 0.0037 | 0.0000 | –       | –       | –       | –       | –       |
+| 37    | 1          | Sonnet 5.6      | all at once from the step | –      | –      | –       | –       | –       | –       | –       |
 | 9     | 1          | Opus 5.5        | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | 0.0000  |
 | 9     | 1          | Opus 5.5        | all at once from the step | 0.0026 | 0.0077 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | –       |
+| 41    | 1          | Opus 5.6        | after the step            | 0.0037 | 0.0034 | 0.0000  | 0.0030  | 0.0000  | 0.0027  | 0.0026  |
+| 41    | 1          | Opus 5.6        | all at once from the step | –      | –      | –       | –       | –       | –       | –       |
 | 13    | 1          | Fable 5.2       | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | 0.0000  |
 | 13    | 1          | Fable 5.2       | all at once from the step | 0.0000 | 0.0000 | 0.0000  | 0.0000  | 0.0026  | 0.0000  | –       |
 | 21    | 1          | GPT-6.2 Sol     | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0000  | 0.0000  | 0.0077  |
 | 21    | 1          | GPT-6.2 Sol     | all at once from the step | 0.0000 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | –       |
 | 26    | 1          | GPT-6.3 Astra   | after the step            | 0.0037 | 0.0034 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | 0.0000  |
 | 26    | 1          | GPT-6.3 Astra   | all at once from the step | 0.0000 | 0.0026 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | –       |
+| 29    | 1          | Gemini 4 Neon   | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | 0.0000  |
+| 29    | 1          | Gemini 4 Neon   | all at once from the step | –      | –      | –       | –       | –       | –       | –       |
+| 33    | 1          | Gemini Helium   | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0027  | 0.0000  |
+| 33    | 1          | Gemini Helium   | all at once from the step | 0.0000 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0026  | –       |
 | 5     | 1          | DeepSeek flash  | after the step            | 0.0037 | 0.0000 | 0.0064  | 0.0030  | 0.3892  | 0.0000  | 0.0077  |
 | 5     | 1          | DeepSeek flash  | all at once from the step | 0.0026 | 0.0000 | 0.0000  | 0.0000  | 0.0077  | 0.0026  | –       |
 | 7     | 3          | DeepSeek flash  | after the step            | 0.0074 | 0.0034 | 0.2628  | 0.0000  | 0.0000  | 0.0000  | 0.0026  |
@@ -1477,14 +1794,22 @@ As in Appendix A.
 | 3     | 3          | Sonnet 5.5      | all at once from the step | 11.14  | 14.58  | 11.36   | 10.96   | 11.04   | 10.96   | –       |
 | 4     | 4          | Sonnet 5.5      | after the step            | 7.60   | 13.19  | 14.04   | 10.59   | 10.63   | 10.89   | 11.27   |
 | 4     | 4          | Sonnet 5.5      | all at once from the step | 11.65  | 14.89  | 17.79   | 11.72   | 11.11   | 11.28   | –       |
+| 37    | 1          | Sonnet 5.6      | after the step            | 9.56   | 9.73   | –       | –       | –       | –       | –       |
+| 37    | 1          | Sonnet 5.6      | all at once from the step | –      | –      | –       | –       | –       | –       | –       |
 | 9     | 1          | Opus 5.5        | after the step            | 9.56   | 9.78   | 9.96    | 11.75   | 10.75   | 10.84   | 11.06   |
 | 9     | 1          | Opus 5.5        | all at once from the step | 14.77  | 11.19  | 11.10   | 10.29   | 11.14   | 11.19   | –       |
+| 41    | 1          | Opus 5.6        | after the step            | 9.56   | 9.75   | 10.13   | 10.39   | 10.43   | 10.60   | 13.80   |
+| 41    | 1          | Opus 5.6        | all at once from the step | –      | –      | –       | –       | –       | –       | –       |
 | 13    | 1          | Fable 5.2       | after the step            | 9.56   | 9.80   | 10.23   | 10.61   | 10.47   | 13.74   | 11.07   |
 | 13    | 1          | Fable 5.2       | all at once from the step | 11.05  | 11.07  | 11.75   | 11.75   | 11.14   | 14.08   | –       |
 | 21    | 1          | GPT-6.2 Sol     | after the step            | 9.56   | 9.75   | 12.72   | 10.39   | 10.43   | 13.54   | 10.56   |
 | 21    | 1          | GPT-6.2 Sol     | all at once from the step | 11.14  | 11.09  | 10.78   | 11.00   | 10.35   | 11.17   | –       |
 | 26    | 1          | GPT-6.3 Astra   | after the step            | 9.56   | 9.02   | 10.23   | 10.60   | 10.56   | 10.67   | 9.93    |
 | 26    | 1          | GPT-6.3 Astra   | all at once from the step | 10.16  | 10.34  | 10.26   | 10.29   | 10.37   | 10.24   | –       |
+| 29    | 1          | Gemini 4 Neon   | after the step            | 9.56   | 9.03   | 10.23   | 10.60   | 10.56   | 10.86   | 10.29   |
+| 29    | 1          | Gemini 4 Neon   | all at once from the step | –      | –      | –       | –       | –       | –       | –       |
+| 33    | 1          | Gemini Helium   | after the step            | 9.56   | 9.80   | 13.58   | 10.60   | 10.67   | 10.88   | 11.27   |
+| 33    | 1          | Gemini Helium   | all at once from the step | 11.10  | 11.07  | 11.07   | 11.05   | 11.38   | 11.30   | –       |
 | 5     | 1          | DeepSeek flash  | after the step            | 9.56   | 15.72  | 11.18   | 15.93   | 16.06   | 18.74   | 14.88   |
 | 5     | 1          | DeepSeek flash  | all at once from the step | 15.06  | 16.55  | 18.64   | 18.63   | 17.59   | 17.13   | –       |
 | 7     | 3          | DeepSeek flash  | after the step            | 7.96   | 16.57  | 11.68   | 18.77   | 18.78   | 18.77   | 17.59   |
@@ -1504,14 +1829,22 @@ As in Appendix A.
 | 3     | 3          | Sonnet 5.5      | all at once from the step | 0      | 0      | 0       | 10      | 0       | 10      | –       |
 | 4     | 4          | Sonnet 5.5      | after the step            | 8      | 2      | 6       | 0       | 6       | 2       | 0       |
 | 4     | 4          | Sonnet 5.5      | all at once from the step | 2      | 0      | 24      | 2       | 12      | 4       | –       |
+| 37    | 1          | Sonnet 5.6      | after the step            | 8      | 10     | –       | –       | –       | –       | –       |
+| 37    | 1          | Sonnet 5.6      | all at once from the step | –      | –      | –       | –       | –       | –       | –       |
 | 9     | 1          | Opus 5.5        | after the step            | 8      | 2      | 0       | 0       | 0       | 0       | 0       |
 | 9     | 1          | Opus 5.5        | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 41    | 1          | Opus 5.6        | after the step            | 8      | 0      | 0       | 6       | 0       | 0       | 0       |
+| 41    | 1          | Opus 5.6        | all at once from the step | –      | –      | –       | –       | –       | –       | –       |
 | 13    | 1          | Fable 5.2       | after the step            | 8      | 2      | 0       | 2       | 0       | 0       | 2       |
 | 13    | 1          | Fable 5.2       | all at once from the step | 0      | 2      | 2       | 2       | 0       | 0       | –       |
 | 21    | 1          | GPT-6.2 Sol     | after the step            | 8      | 0      | 6       | 6       | 12      | 14      | 10      |
 | 21    | 1          | GPT-6.2 Sol     | all at once from the step | 0      | 0      | 8       | 8       | 2       | 8       | –       |
 | 26    | 1          | GPT-6.3 Astra   | after the step            | 8      | 0      | 0       | 0       | 0       | 0       | 0       |
 | 26    | 1          | GPT-6.3 Astra   | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 29    | 1          | Gemini 4 Neon   | after the step            | 8      | 0      | 0       | 0       | 0       | 0       | 0       |
+| 29    | 1          | Gemini 4 Neon   | all at once from the step | –      | –      | –       | –       | –       | –       | –       |
+| 33    | 1          | Gemini Helium   | after the step            | 8      | 2      | 0       | 0       | 4       | 4       | 0       |
+| 33    | 1          | Gemini Helium   | all at once from the step | 0      | 2      | 0       | 0       | 0       | 2       | –       |
 | 5     | 1          | DeepSeek flash  | after the step            | 8      | 0      | 0       | 48      | 0       | 0       | 0       |
 | 5     | 1          | DeepSeek flash  | all at once from the step | 28     | 0      | 0       | 0       | 0       | 0       | –       |
 | 7     | 3          | DeepSeek flash  | after the step            | 16     | 0      | 0       | 0       | 0       | 0       | 0       |
@@ -1535,10 +1868,14 @@ As in Appendix A.
 | 7     | 3          | Sonnet 5.5     | all at once from the step | 12     | 16     | 22      | 29      | 32      | 37      | –       |
 | 8     | 4          | Sonnet 5.5     | after the step            | 13     | 18     | 20      | 24      | 27      | 31      | 34      |
 | 8     | 4          | Sonnet 5.5     | all at once from the step | 13     | 18     | 20      | 24      | 27      | 33      | –       |
+| 37    | 1          | Sonnet 5.6     | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 37    | 1          | Sonnet 5.6     | all at once from the step | –      | –      | 0       | –       | –       | –       | –       |
 | 9     | 1          | Opus 5.5       | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
 | 9     | 1          | Opus 5.5       | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 11    | 3          | Opus 5.5       | after the step            | 14     | 0      | 0       | 0       | 0       | 0       | 0       |
 | 11    | 3          | Opus 5.5       | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 41    | 1          | Opus 5.6       | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 41    | 1          | Opus 5.6       | all at once from the step | –      | –      | –       | –       | –       | –       | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 42     | 45     | 46      | 47      | 0       | 0       | 0       |
 | 13    | 1          | Fable 5.2      | all at once from the step | 0      | 0      | 0       | 47      | 0       | 0       | –       |
 | 21    | 1          | GPT-6.2 Sol    | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
@@ -1547,6 +1884,10 @@ As in Appendix A.
 | 25    | 1          | GPT-6.2 Astra  | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 26    | 1          | GPT-6.3 Astra  | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
 | 26    | 1          | GPT-6.3 Astra  | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 29    | 1          | Gemini 4 Neon  | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 29    | 1          | Gemini 4 Neon  | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 33    | 1          | Gemini Helium  | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
+| 33    | 1          | Gemini Helium  | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 1     | 1          | DeepSeek flash | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
 | 1     | 1          | DeepSeek flash | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
 | 3     | 3          | DeepSeek flash | after the step            | 14     | 0      | 0       | 0       | 0       | 0       | 0       |
@@ -1564,10 +1905,14 @@ As in Appendix A.
 | 7     | 3          | Sonnet 5.5     | all at once from the step | 0.0051 | 0.0051 | 0.0051  | 0.0051  | 0.0051  | 0.0051  | –       |
 | 8     | 4          | Sonnet 5.5     | after the step            | 0.0074 | 0.0068 | 0.0064  | 0.0060  | 0.0057  | 0.0054  | 0.0051  |
 | 8     | 4          | Sonnet 5.5     | all at once from the step | 0.0051 | 0.0051 | 0.0051  | 0.0051  | 0.0051  | 0.0051  | –       |
+| 37    | 1          | Sonnet 5.6     | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | 0.0000  |
+| 37    | 1          | Sonnet 5.6     | all at once from the step | –      | –      | 0.0000  | –       | –       | –       | –       |
 | 9     | 1          | Opus 5.5       | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | 0.0000  |
 | 9     | 1          | Opus 5.5       | all at once from the step | 0.0000 | 0.0000 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | –       |
 | 11    | 3          | Opus 5.5       | after the step            | 0.0074 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
 | 11    | 3          | Opus 5.5       | all at once from the step | 0.0000 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
+| 41    | 1          | Opus 5.6       | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0000  | 0.0028  | 0.0027  | 0.0026  |
+| 41    | 1          | Opus 5.6       | all at once from the step | –      | –      | –       | –       | –       | –       | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
 | 13    | 1          | Fable 5.2      | all at once from the step | 0.0026 | 0.0026 | 0.0000  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 21    | 1          | GPT-6.2 Sol    | after the step            | 0.0037 | 0.0000 | 0.0096  | 0.0030  | 0.0000  | 0.0000  | 0.0077  |
@@ -1576,6 +1921,10 @@ As in Appendix A.
 | 25    | 1          | GPT-6.2 Astra  | all at once from the step | 0.0026 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 26    | 1          | GPT-6.3 Astra  | after the step            | 0.0037 | 0.0000 | 0.0000  | 0.0030  | 0.0000  | 0.0000  | 0.0000  |
 | 26    | 1          | GPT-6.3 Astra  | all at once from the step | 0.0026 | 0.0000 | 0.0000  | 0.0026  | 0.0000  | 0.0000  | –       |
+| 29    | 1          | Gemini 4 Neon  | after the step            | 0.0037 | 0.0034 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | 0.0000  |
+| 29    | 1          | Gemini 4 Neon  | all at once from the step | 0.0026 | 0.0026 | 0.0000  | 0.0000  | 0.0000  | 0.0000  | –       |
+| 33    | 1          | Gemini Helium  | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0000  | 0.0000  | 0.0000  |
+| 33    | 1          | Gemini Helium  | all at once from the step | 0.0000 | 0.0026 | 0.0026  | 0.0026  | 0.0000  | 0.0000  | –       |
 | 1     | 1          | DeepSeek flash | after the step            | 0.0037 | 0.0103 | 0.0000  | 0.0000  | 0.0028  | 0.0081  | 0.0077  |
 | 1     | 1          | DeepSeek flash | all at once from the step | 0.0077 | 0.0077 | 0.0077  | 0.0000  | 0.0026  | 0.0077  | –       |
 | 3     | 3          | DeepSeek flash | after the step            | 0.0074 | 0.0034 | 0.0032  | 0.0120  | 0.0085  | 0.0081  | 0.0102  |
@@ -1593,10 +1942,14 @@ As in Appendix A.
 | 7     | 3          | Sonnet 5.5     | all at once from the step | 14.93  | 11.77  | 11.63   | 10.81   | 9.81    | 8.86    | –       |
 | 8     | 4          | Sonnet 5.5     | after the step            | 7.60   | 7.81   | 8.04    | 8.22    | 8.43    | 8.57    | 8.75    |
 | 8     | 4          | Sonnet 5.5     | all at once from the step | 10.53  | 9.95   | 10.24   | 10.53   | 9.28    | 8.74    | –       |
+| 37    | 1          | Sonnet 5.6     | after the step            | 9.56   | 9.22   | 13.02   | 13.31   | 13.75   | 13.82   | 10.76   |
+| 37    | 1          | Sonnet 5.6     | all at once from the step | –      | –      | 12.63   | –       | –       | –       | –       |
 | 9     | 1          | Opus 5.5       | after the step            | 9.56   | 9.80   | 10.22   | 10.61   | 11.57   | 12.78   | 14.20   |
 | 9     | 1          | Opus 5.5       | all at once from the step | 13.76  | 11.08  | 13.21   | 11.08   | 14.36   | 11.59   | –       |
 | 11    | 3          | Opus 5.5       | after the step            | 7.96   | 12.44  | 13.12   | 13.83   | 14.52   | 14.79   | 15.41   |
 | 11    | 3          | Opus 5.5       | all at once from the step | 11.09  | 16.29  | 16.21   | 16.01   | 15.22   | 15.43   | –       |
+| 41    | 1          | Opus 5.6       | after the step            | 9.56   | 9.79   | 10.22   | 10.61   | 10.71   | 10.84   | 11.06   |
+| 41    | 1          | Opus 5.6       | all at once from the step | –      | –      | –       | –       | –       | –       | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 9.56   | 9.98   | 9.72    | 10.16   | 12.32   | 12.91   | 13.05   |
 | 13    | 1          | Fable 5.2      | all at once from the step | 13.89  | 13.16  | 11.50   | 11.82   | 12.76   | 13.55   | –       |
 | 21    | 1          | GPT-6.2 Sol    | after the step            | 9.56   | 12.34  | 12.64   | 10.55   | 13.74   | 11.14   | 11.54   |
@@ -1605,6 +1958,10 @@ As in Appendix A.
 | 25    | 1          | GPT-6.2 Astra  | all at once from the step | 12.25  | 13.66  | 12.61   | 12.81   | 11.67   | 13.77   | –       |
 | 26    | 1          | GPT-6.3 Astra  | after the step            | 9.56   | 9.91   | 9.81    | 10.93   | 11.01   | 11.31   | 11.71   |
 | 26    | 1          | GPT-6.3 Astra  | all at once from the step | 10.39  | 12.09  | 10.86   | 11.92   | 11.84   | 11.51   | –       |
+| 29    | 1          | Gemini 4 Neon  | after the step            | 9.56   | 9.16   | 10.19   | 10.38   | 10.89   | 12.63   | 13.01   |
+| 29    | 1          | Gemini 4 Neon  | all at once from the step | 10.23  | 10.81  | 10.92   | 11.23   | 11.40   | 13.01   | –       |
+| 33    | 1          | Gemini Helium  | after the step            | 9.56   | 9.34   | 10.19   | 10.51   | 10.66   | 11.48   | 11.11   |
+| 33    | 1          | Gemini Helium  | all at once from the step | 11.06  | 11.88  | 11.00   | 10.98   | 11.70   | 11.68   | –       |
 | 1     | 1          | DeepSeek flash | after the step            | 9.56   | 13.11  | 14.37   | 10.73   | 14.33   | 17.66   | 17.02   |
 | 1     | 1          | DeepSeek flash | all at once from the step | 11.73  | 17.01  | 12.42   | 12.01   | 15.28   | 15.04   | –       |
 | 3     | 3          | DeepSeek flash | after the step            | 7.96   | 16.02  | 15.50   | 15.78   | 10.81   | 16.85   | 12.87   |
@@ -1622,10 +1979,14 @@ As in Appendix A.
 | 7     | 3          | Sonnet 5.5     | all at once from the step | 12     | 18     | 24      | 10      | 14      | 6       | –       |
 | 8     | 4          | Sonnet 5.5     | after the step            | 8      | 4      | 4       | 6       | 8       | 6       | 6       |
 | 8     | 4          | Sonnet 5.5     | all at once from the step | 30     | 6      | 24      | 22      | 14      | 4       | –       |
+| 37    | 1          | Sonnet 5.6     | after the step            | 8      | 6      | 0       | 6       | 2       | 2       | 2       |
+| 37    | 1          | Sonnet 5.6     | all at once from the step | –      | –      | 0       | –       | –       | –       | –       |
 | 9     | 1          | Opus 5.5       | after the step            | 8      | 2      | 0       | 2       | 4       | 4       | 0       |
 | 9     | 1          | Opus 5.5       | all at once from the step | 0      | 2      | 2       | 6       | 0       | 8       | –       |
 | 11    | 3          | Opus 5.5       | after the step            | 16     | 4      | 4       | 6       | 10      | 8       | 8       |
 | 11    | 3          | Opus 5.5       | all at once from the step | 0      | 8      | 2       | 4       | 18      | 4       | –       |
+| 41    | 1          | Opus 5.6       | after the step            | 8      | 2      | 0       | 2       | 4       | 8       | 4       |
+| 41    | 1          | Opus 5.6       | all at once from the step | –      | –      | –       | –       | –       | –       | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 8      | 10     | 12      | 14      | 14      | 12      | 8       |
 | 13    | 1          | Fable 5.2      | all at once from the step | 0      | 0      | 6       | 26      | 12      | 16      | –       |
 | 21    | 1          | GPT-6.2 Sol    | after the step            | 8      | 10     | 12      | 8       | 4       | 18      | 30      |
@@ -1634,6 +1995,10 @@ As in Appendix A.
 | 25    | 1          | GPT-6.2 Astra  | all at once from the step | 4      | 8      | 0       | 4       | 8       | 12      | –       |
 | 26    | 1          | GPT-6.3 Astra  | after the step            | 8      | 8      | 6       | 0       | 2       | 2       | 4       |
 | 26    | 1          | GPT-6.3 Astra  | all at once from the step | 0      | 4      | 0       | 0       | 2       | 4       | –       |
+| 29    | 1          | Gemini 4 Neon  | after the step            | 8      | 0      | 2       | 0       | 0       | 0       | 0       |
+| 29    | 1          | Gemini 4 Neon  | all at once from the step | 0      | 0      | 0       | 0       | 0       | 0       | –       |
+| 33    | 1          | Gemini Helium  | after the step            | 8      | 6      | 2       | 6       | 4       | 4       | 2       |
+| 33    | 1          | Gemini Helium  | all at once from the step | 2      | 6      | 6       | 8       | 10      | 2       | –       |
 | 1     | 1          | DeepSeek flash | after the step            | 8      | 2      | 28      | 0       | 0       | 2       | 58      |
 | 1     | 1          | DeepSeek flash | all at once from the step | 0      | 8      | 0       | 0       | 6       | 2       | –       |
 | 3     | 3          | DeepSeek flash | after the step            | 16     | 2      | 6       | 0       | 0       | 14      | 12      |
@@ -1651,8 +2016,12 @@ As in Appendix A.
 | 5     | 1          | Sonnet 5.5     | all at once from the step | 67     | 64     | 64      | 66      | 66      | 67      | –       |
 | 7     | 3          | Sonnet 5.5     | after the step            | 14     | 18     | 23      | 28      | 31      | 35      | 38      |
 | 7     | 3          | Sonnet 5.5     | all at once from the step | 40     | 27     | 41      | 41      | 39      | 40      | –       |
+| 37    | 1          | Sonnet 5.6     | after the step            | 42     | 42     | 43      | 43      | 43      | 43      | 44      |
+| 37    | 1          | Sonnet 5.6     | all at once from the step | –      | 0      | 43      | –       | –       | –       | –       |
 | 9     | 1          | Opus 5.5       | after the step            | 42     | 46     | 50      | 55      | 59      | 61      | 65      |
 | 9     | 1          | Opus 5.5       | all at once from the step | 41     | 45     | 65      | 53      | 64      | 64      | –       |
+| 41    | 1          | Opus 5.6       | after the step            | 42     | 44     | 44      | 44      | 44      | 44      | 45      |
+| 41    | 1          | Opus 5.6       | all at once from the step | 46     | 44     | 46      | 44      | 44      | 44      | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 42     | 46     | 49      | 53      | 57      | 60      | 63      |
 | 13    | 1          | Fable 5.2      | all at once from the step | 58     | 66     | 63      | 65      | 64      | 63      | –       |
 | 21    | 1          | GPT-6.2 Sol    | after the step            | 42     | 0      | 0       | 0       | 0       | 0       | 0       |
@@ -1665,6 +2034,10 @@ As in Appendix A.
 | 25    | 1          | GPT-6.2 Astra  | all at once from the step | 55     | 51     | 53      | 64      | 65      | 61      | –       |
 | 26    | 1          | GPT-6.3 Astra  | after the step            | 42     | 50     | 55      | 60      | 64      | 68      | 72      |
 | 26    | 1          | GPT-6.3 Astra  | all at once from the step | 0      | 60     | 58      | 70      | 74      | 78      | –       |
+| 29    | 1          | Gemini 4 Neon  | after the step            | 42     | 46     | 50      | 54      | 58      | 59      | 62      |
+| 29    | 1          | Gemini 4 Neon  | all at once from the step | 44     | 50     | 52      | 63      | 64      | 62      | –       |
+| 33    | 1          | Gemini Helium  | after the step            | 42     | 46     | 49      | 53      | 56      | 59      | 62      |
+| 33    | 1          | Gemini Helium  | all at once from the step | 70     | 71     | 69      | 63      | 65      | 63      | –       |
 | 1     | 1          | DeepSeek flash | after the step            | 42     | 44     | 47      | 50      | 49      | 49      | 51      |
 | 1     | 1          | DeepSeek flash | all at once from the step | 63     | 69     | 47      | 65      | 57      | 49      | –       |
 | 3     | 3          | DeepSeek flash | after the step            | 14     | 15     | 17      | 28      | 31      | 38      | 40      |
@@ -1678,8 +2051,12 @@ As in Appendix A.
 | 5     | 1          | Sonnet 5.5     | all at once from the step | 0.0026 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 7     | 3          | Sonnet 5.5     | after the step            | 0.0074 | 0.0068 | 0.0064  | 0.0060  | 0.0057  | 0.0054  | 0.0051  |
 | 7     | 3          | Sonnet 5.5     | all at once from the step | 0.0051 | 0.0051 | 0.0051  | 0.0051  | 0.0051  | 0.0051  | –       |
+| 37    | 1          | Sonnet 5.6     | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
+| 37    | 1          | Sonnet 5.6     | all at once from the step | –      | 0.0000 | 0.0026  | –       | –       | –       | –       |
 | 9     | 1          | Opus 5.5       | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
 | 9     | 1          | Opus 5.5       | all at once from the step | 0.0026 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
+| 41    | 1          | Opus 5.6       | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
+| 41    | 1          | Opus 5.6       | all at once from the step | 0.0000 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
 | 13    | 1          | Fable 5.2      | all at once from the step | 0.0026 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 21    | 1          | GPT-6.2 Sol    | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
@@ -1692,6 +2069,10 @@ As in Appendix A.
 | 25    | 1          | GPT-6.2 Astra  | all at once from the step | 0.0026 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 26    | 1          | GPT-6.3 Astra  | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
 | 26    | 1          | GPT-6.3 Astra  | all at once from the step | 0.0026 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
+| 29    | 1          | Gemini 4 Neon  | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
+| 29    | 1          | Gemini 4 Neon  | all at once from the step | 0.0026 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
+| 33    | 1          | Gemini Helium  | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
+| 33    | 1          | Gemini Helium  | all at once from the step | 0.0026 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 1     | 1          | DeepSeek flash | after the step            | 0.0037 | 0.0034 | 0.0032  | 0.0030  | 0.0028  | 0.0027  | 0.0026  |
 | 1     | 1          | DeepSeek flash | all at once from the step | 0.0026 | 0.0026 | 0.0026  | 0.0026  | 0.0026  | 0.0026  | –       |
 | 3     | 3          | DeepSeek flash | after the step            | 0.0074 | 0.0068 | 0.0064  | 0.0060  | 0.0057  | 0.0054  | 0.0051  |
@@ -1705,8 +2086,12 @@ As in Appendix A.
 | 5     | 1          | Sonnet 5.5     | all at once from the step | 11.46  | 11.78  | 12.18   | 11.78   | 11.33   | 11.76   | –       |
 | 7     | 3          | Sonnet 5.5     | after the step            | 7.96   | 8.09   | 8.24    | 8.44    | 8.61    | 8.76    | 8.92    |
 | 7     | 3          | Sonnet 5.5     | all at once from the step | 8.95   | 10.15  | 8.80    | 8.86    | 8.91    | 8.87    | –       |
+| 37    | 1          | Sonnet 5.6     | after the step            | 9.56   | 10.62  | 11.48   | 12.43   | 13.23   | 13.80   | 14.37   |
+| 37    | 1          | Sonnet 5.6     | all at once from the step | –      | 14.58  | 14.68   | –       | –       | –       | –       |
 | 9     | 1          | Opus 5.5       | after the step            | 9.56   | 9.93   | 10.29   | 10.85   | 11.26   | 11.59   | 11.93   |
 | 9     | 1          | Opus 5.5       | all at once from the step | 13.39  | 14.30  | 11.59   | 12.86   | 12.00   | 12.06   | –       |
+| 41    | 1          | Opus 5.6       | after the step            | 9.56   | 9.99   | 10.83   | 11.85   | 12.71   | 13.68   | 14.40   |
+| 41    | 1          | Opus 5.6       | all at once from the step | 10.43  | 14.35  | 11.40   | 14.31   | 14.54   | 14.29   | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 9.56   | 10.01  | 10.47   | 10.78   | 11.07   | 11.49   | 11.80   |
 | 13    | 1          | Fable 5.2      | all at once from the step | 11.95  | 11.81  | 11.85   | 11.79   | 11.87   | 11.69   | –       |
 | 21    | 1          | GPT-6.2 Sol    | after the step            | 9.56   | 9.91   | 10.42   | 10.93   | 11.29   | 11.89   | 12.85   |
@@ -1719,6 +2104,10 @@ As in Appendix A.
 | 25    | 1          | GPT-6.2 Astra  | all at once from the step | 10.66  | 13.48  | 11.95   | 9.00    | 10.08   | 10.44   | –       |
 | 26    | 1          | GPT-6.3 Astra  | after the step            | 9.56   | 7.60   | 7.74    | 7.73    | 7.75    | 7.81    | 7.91    |
 | 26    | 1          | GPT-6.3 Astra  | all at once from the step | 11.05  | 8.08   | 8.86    | 7.95    | 7.71    | 7.75    | –       |
+| 29    | 1          | Gemini 4 Neon  | after the step            | 9.56   | 9.78   | 10.15   | 10.41   | 10.82   | 10.94   | 11.22   |
+| 29    | 1          | Gemini 4 Neon  | all at once from the step | 12.99  | 13.38  | 11.18   | 10.28   | 11.73   | 11.41   | –       |
+| 33    | 1          | Gemini Helium  | after the step            | 9.56   | 10.00  | 10.29   | 10.74   | 11.18   | 11.62   | 11.96   |
+| 33    | 1          | Gemini Helium  | all at once from the step | 12.16  | 12.13  | 12.15   | 11.72   | 12.11   | 12.09   | –       |
 | 1     | 1          | DeepSeek flash | after the step            | 9.56   | 10.23  | 11.05   | 11.51   | 11.97   | 12.49   | 12.92   |
 | 1     | 1          | DeepSeek flash | all at once from the step | 13.32  | 12.36  | 13.77   | 14.13   | 12.72   | 12.89   | –       |
 | 3     | 3          | DeepSeek flash | after the step            | 7.96   | 8.32   | 8.67    | 10.65   | 11.06   | 11.20   | 11.53   |
@@ -1732,8 +2121,12 @@ As in Appendix A.
 | 5     | 1          | Sonnet 5.5     | all at once from the step | 6      | 10     | 12      | 10      | 10      | 12      | –       |
 | 7     | 3          | Sonnet 5.5     | after the step            | 16     | 10     | 12      | 16      | 8       | 4       | 2       |
 | 7     | 3          | Sonnet 5.5     | all at once from the step | 18     | 16     | 8       | 16      | 4       | 2       | –       |
+| 37    | 1          | Sonnet 5.6     | after the step            | 8      | 10     | 12      | 14      | 18      | 20      | 24      |
+| 37    | 1          | Sonnet 5.6     | all at once from the step | –      | 0      | 18      | –       | –       | –       | –       |
 | 9     | 1          | Opus 5.5       | after the step            | 8      | 10     | 8       | 10      | 6       | 6       | 6       |
 | 9     | 1          | Opus 5.5       | all at once from the step | 34     | 10     | 10      | 20      | 4       | 4       | –       |
+| 41    | 1          | Opus 5.6       | after the step            | 8      | 12     | 12      | 14      | 18      | 20      | 22      |
+| 41    | 1          | Opus 5.6       | all at once from the step | 4      | 18     | 20      | 22      | 28      | 20      | –       |
 | 13    | 1          | Fable 5.2      | after the step            | 8      | 8      | 8       | 8       | 6       | 8       | 6       |
 | 13    | 1          | Fable 5.2      | all at once from the step | 10     | 6      | 6       | 8       | 6       | 8       | –       |
 | 21    | 1          | GPT-6.2 Sol    | after the step            | 8      | 8      | 6       | 4       | 4       | 2       | 0       |
@@ -1746,6 +2139,10 @@ As in Appendix A.
 | 25    | 1          | GPT-6.2 Astra  | all at once from the step | 0      | 4      | 4       | 2       | 2       | 8       | –       |
 | 26    | 1          | GPT-6.3 Astra  | after the step            | 8      | 8      | 6       | 6       | 4       | 4       | 2       |
 | 26    | 1          | GPT-6.3 Astra  | all at once from the step | 0      | 0      | 2       | 2       | 2       | 2       | –       |
+| 29    | 1          | Gemini 4 Neon  | after the step            | 8      | 8      | 6       | 6       | 4       | 6       | 4       |
+| 29    | 1          | Gemini 4 Neon  | all at once from the step | 8      | 0      | 2       | 0       | 2       | 4       | –       |
+| 33    | 1          | Gemini Helium  | after the step            | 8      | 8      | 6       | 6       | 4       | 4       | 4       |
+| 33    | 1          | Gemini Helium  | all at once from the step | 2      | 2      | 2       | 6       | 2       | 2       | –       |
 | 1     | 1          | DeepSeek flash | after the step            | 8      | 10     | 14      | 14      | 14      | 16      | 14      |
 | 1     | 1          | DeepSeek flash | all at once from the step | 24     | 10     | 30      | 34      | 12      | 22      | –       |
 | 3     | 3          | DeepSeek flash | after the step            | 16     | 12     | 18      | 16      | 14      | 16      | 10      |
@@ -1765,16 +2162,21 @@ same effort. A dash means no completed chain for that model and effort in the co
 | GPT-6.2 Sol     | Medium | 104.6 / 33.1            | –                       | 106.3 / 121.2 | 94.8 / 119.7             | 96.4 / 17.2  |
 | GPT-6 Luna      | Medium | –                       | 178.8 / 91.0            | –             | –                        | –            |
 | Sonnet 5.5      | Medium | 126.0 / 29.7            | 112.2–112.3 / 18.4–18.6 | 134.5 / 50.1  | 115.5 / 18.9             | 114.0 / 18.3 |
+| Sonnet 5.6      | Medium | 132.6 / 49.3            | –                       | –             | 141.4 / 135.7            | 110.3 / 34.1 |
 | Opus 5.5        | Medium | 139.8 / 38.0            | –                       | 149.3 / 207.1 | 137.3–147.7 / 99.2–125.7 | 113.8 / 36.2 |
 | Opus 5.5        | High   | –                       | –                       | –             | 138.1 / 525.2            | –            |
+| Opus 5.6        | Medium | 124.9 / 28.5            | –                       | 125.8 / 176.2 | 121.5 / 91.3             | 101.9 / 28.9 |
 | Fable 5.2       | Medium | 125.2–130.1 / 32.9–37.8 | –                       | 137.7 / 78.2  | 142.1 / 66.1             | 113.8 / 28.1 |
+| Gemini 4 Neon   | Medium | 121.2 / 429.3           | –                       | 125.5 / 793.7 | 127.1 / 530.6            | 96.7 / 221.7 |
+| Gemini Helium   | Medium | 95.4 / 85.1             | –                       | 128.1 / 355.8 | 126.7 / 212.2            | 97.0 / 98.3  |
 | DeepSeek flash  | Low    | 89.9 / 164.3            | –                       | 120.8 / 642.5 | 105.5 / 578.5            | 83.6 / 219.7 |
 | DeepSeek V4 Pro | Low    | –                       | –                       | 136.8 / 664.9 | –                        | –            |
 
 Input includes cache reads and writes where reported. For Codex, the reported input
 total already includes cached tokens. For Claude Code, the table sums input, cache
 writes and cache reads. The DeepSeek adapter already adds cache writes to its input
-count, so the table adds cache reads. GPT-6 Luna uses the input and output totals from
+count, and the Antigravity CLI reports cache reads separately without cache writes, so the table adds cache reads for
+both. GPT-6 Luna uses the input and output totals from
 the last complete Copilot accounting snapshot in each attempt's raw usage events.
 Output uses each harness's reported total. Thinking tokens are already part of output
 where the harness reports them separately.
@@ -1796,9 +2198,13 @@ between calls. Times are shown as minutes and seconds, with hours where needed.
 | GPT-6.2 Sol     | Medium | 13:10     | –     | 42:36   | 42:01       | 7:39  |
 | GPT-6 Luna      | Medium | –         | –     | –       | –           | –     |
 | Sonnet 5.5      | Medium | –         | 3:44  | 8:05    | 4:36        | 4:09  |
+| Sonnet 5.6      | Medium | 6:41      | –     | –       | 17:07       | 4:40  |
 | Opus 5.5        | Medium | 7:05      | –     | 35:12   | 16:53–19:58 | 6:40  |
 | Opus 5.5        | High   | –         | –     | –       | 1:23:24     | –     |
+| Opus 5.6        | Medium | 5:02      | –     | 28:59   | 15:35       | 5:11  |
 | Fable 5.2       | Medium | 6:21–7:20 | –     | 14:44   | 12:21       | 6:50  |
+| Gemini 4 Neon   | Medium | 48:59     | –     | 1:27:58 | 59:56       | 25:16 |
+| Gemini Helium   | Medium | 6:18      | –     | 22:02   | 13:08       | 6:53  |
 | DeepSeek flash  | Low    | 16:00     | –     | 59:21   | 1:03:34     | 25:00 |
 | DeepSeek V4 Pro | Low    | –         | –     | 1:55:11 | –           | –     |
 

@@ -11,30 +11,31 @@ grown to 100, either one room at a time or all the remaining rooms at once. Ther
 runs: with hallways, without hallways, with a request to reorganise the house before adding to it, with that request
 and a cost on every command, and with the cost alone.
 
-Claude Sonnet 5.5 refactored only when asked to reorganise. If every command also had a cost, it stopped refactoring and
-only added rooms to the house it was given, the cheapest way. Asked to reorganise, DeepSeek flash refactored far more
-than Sonnet, both step by step and all at once. A cost on every command made it refactor less, but DeepSeek flash did
-not stop refactoring. Claude Opus 5.5, left to itself, refactored once at the start and then built on what it had. Asked
-to reorganise, it kept refactoring as the house grew. With a cost on every command as well, it went back to refactoring
-once. With the cost and no request to reorganise, it did not refactor at all. Claude Fable 5.2, left to itself,
-refactored one of its two houses early and then built on it. In the other house it never refactored when adding one
-room, and refactored when adding all the rooms at once only while the house was still close to the seed. Asked to
-reorganise, Fable refactored a few times. A cost on every command as well made it refactor more often, not less, when it
-added all the rooms at once. With the cost alone it did not refactor. GPT-6.2 Sol refactored at the start of every run,
-even with the cost alone, the one condition that stopped every other model refactoring step by step. Asked to
-reorganise, it kept refactoring as the house grew, with a cost or without. GPT-6.2 Astra, like Opus, refactored once at
-the start and then built on what it had. With the cost alone it did not refactor. GPT-6.3 Astra, left to itself,
-refactored at the start and once more as the house grew. Asked to reorganise, it kept refactoring, more often when
-adding all the rooms at once. With a cost on every command as well, it went back to refactoring once. With the cost
-alone, its steps did not refactor, but two of its all-at-once agents did. GPT-6 Luna, in the run without hallways,
-refactored the badly grown houses without being asked. Refactoring was not the same as improving.
+Refactoring propensity turned out to be a model-specific prior, not a universal habit. Across the 13 models tested,
+three patterns emerged:
 
-In most runs it made no clear difference whether the rooms were added one at a time or all at once. The exceptions were
-one of Fable's two houses in run 1, DeepSeek V4 Pro's one house in the reorganise run, and the run with a cost and no
-request to reorganise, the same conditions in which the small grid showed a difference. In that run, Opus's house ended
-with more corridor rooms when built one room at a time than when built all at once. So did one of DeepSeek flash's two
-houses. So did GPT-6.3 Astra's house. Sonnet's houses did not. GPT-6.2 Sol's houses ended with no corridor rooms or one,
-however they were built. GPT-6.2 Astra's house built step by step ended between its two houses built all at once.
+- **Local unless asked** (*Claude Sonnet 5.5, Gemini Helium*): never refactored on their own or under cost alone;
+  refactored only when explicitly asked to reorganise (adding a cost stopped Sonnet 5.5 again, though Helium still
+  refactored once at the start).
+- **Refactor when free, stop when priced** (*Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6, GPT-6.2 Astra,
+  GPT-6.3 Astra, Gemini 4 Neon, DeepSeek flash*): refactored at the start — or repeatedly, in Neon and DeepSeek — when
+  edits were free, refactored more when asked to reorganise, and scaled back to one or two refactors when a cost was
+  added; under cost alone without a reorganise request, every one of them stopped refactoring in incremental steps.
+  *(Claude Fable 5.2 split by seed house when free and also stopped under cost alone; GPT-6 Luna refactored badly grown
+  houses without hallways in run 2; DeepSeek V4 Pro refactored heavily in run 3. Refactoring was not always the same as
+  improving.)*
+- **Refactor even when priced** (*GPT-6.2 Sol*): the lone model that refactored at the start of every run, even under
+  cost alone, ending with 0 or 1 corridor rooms however it was built.
+
+In most free runs it made no clear difference whether rooms were added one at a time or all at once. The exceptions
+were the models that never refactored on their own (*Sonnet 5.5*, *Helium*, and one of *Fable*'s two houses in run 1)
+and *DeepSeek V4 Pro* in run 3. Under cost alone without a reorganise request (run 5, the same conditions that showed a
+gap on the 5×5 grid), the gap reappeared across multiple families: building one room at a time ended worse than
+building all at once from the seed on corridor rooms for *Opus 5.5*, *GPT-6.3 Astra*, *Neon*, and one of *DeepSeek
+flash*'s two houses, and worse on walking distance and compactness for *Opus 5.6* (whose corridor rooms stayed near the
+seed either way). *Sonnet 5.5* and *GPT-6.2 Sol* showed no clear gap, *GPT-6.2 Astra* ended between its two all-at-once
+houses, *Helium* ended with fewer corridor rooms step by step than from the seed (62 against 70), and *Sonnet 5.6*'s
+`all00` failed all three tries.
 
 [Watch the videos](viewer/videos/watch.md) of the houses growing. They were recorded in [the viewer](viewer/README.md),
 and the viewer plays every chain of this report step by step.
@@ -92,6 +93,14 @@ The full design is in [the study design](docs/study-design.md#the-70-to-100-room
   - GPT-6.2 Astra at medium effort, through Codex ({{codex_version}}): one chain, house 1, in each of runs 1, 4 and 5.
   - GPT-6.3 Astra at medium effort, through Codex ({{codex63_version}}): one chain, house 1, in each of runs 1, 3, 4
     and 5.
+  - Claude Sonnet 5.6 at medium effort, through Claude Code ({{claude56_version}}): one chain, house 1, in each of
+    runs 1, 3 (stopped at step 6 after repeated code-block rejections), 4 and 5.
+  - Claude Opus 5.6 at medium effort, through Claude Code ({{claude56_version}}): one chain, house 1, in each of
+    runs 1, 3 (30 steps only), 4 (30 steps only) and 5.
+  - Gemini 4 Neon at medium effort, through Antigravity CLI ({{agy_version}}): one chain, house 1, in each of runs 1,
+    3 (30 steps only), 4 and 5.
+  - Gemini Helium at medium effort, through Antigravity CLI ({{agy_version}}): one chain, house 1, in each of runs 1,
+    3, 4 and 5.
 
   The models are reported separately.
 
@@ -131,6 +140,22 @@ GPT-6.2 Astra:
 GPT-6.3 Astra:
 
 {{r1_final_astra63}}
+
+Sonnet 5.6:
+
+{{r1_final_sonnet56}}
+
+Opus 5.6:
+
+{{r1_final_opus56}}
+
+Gemini 4 Neon:
+
+{{r1_final_neon}}
+
+Gemini Helium:
+
+{{r1_final_helium}}
 
 We expected the house built step by step to end no worse than the one built all at once from the seed, as on the small
 grid. For Sonnet it ended worse on one score, corridor rooms: in every house, the house built step by step had more
@@ -309,6 +334,22 @@ GPT-6.3 Astra:
 
 {{r3_final_astra63}}
 
+Sonnet 5.6:
+
+{{r3_final_sonnet56}}
+
+Opus 5.6:
+
+{{r3_final_opus56}}
+
+Gemini 4 Neon:
+
+{{r3_final_neon}}
+
+Gemini Helium:
+
+{{r3_final_helium}}
+
 The house built all at once from {{r3_missing}} is missing: all three tries were rejected, and the chain carried on
 without it. Every step's scores are in Appendix C.
 
@@ -435,6 +476,22 @@ GPT-6.3 Astra:
 
 {{r4_final_astra63}}
 
+Sonnet 5.6:
+
+{{r4_final_sonnet56}}
+
+Opus 5.6:
+
+{{r4_final_opus56}}
+
+Gemini 4 Neon:
+
+{{r4_final_neon}}
+
+Gemini Helium:
+
+{{r4_final_helium}}
+
 Every step's scores are in Appendix D.
 
 In the Sonnet chains, building step by step mostly ended with more corridor rooms but a shorter walk. The house built
@@ -544,6 +601,22 @@ GPT-6.3 Astra:
 
 {{r5_final_astra63}}
 
+Sonnet 5.6:
+
+{{r5_final_sonnet56}}
+
+Opus 5.6:
+
+{{r5_final_opus56}}
+
+Gemini 4 Neon:
+
+{{r5_final_neon}}
+
+Gemini Helium:
+
+{{r5_final_helium}}
+
 Every step's scores are in Appendix E.
 
 On the small grid, with hallways, a cost and no request to reorganise, houses built step by step ended worse than
@@ -569,7 +642,9 @@ all-at-once agent removed more than two. No Fable agent removed a room. No GPT-6
 GPT-6.2 Sol was the main exception. Nobody asked it to reorganise, and every command cost something, yet it refactored at the
 start of every chain. In houses 1 and 2 its first step removed 36% and 39% of the house, and its first all-at-once
 agent the same. In house 3 no step refactored, the first removing 8%; only its first all-at-once agent did, removing
-12%. Apart from two GPT-6.3 Astra all-at-once agents, no agent of another model removed more than 2.4% of the house.
+12%. Apart from GPT-6.2 Sol, no one-room step of any other model removed more than 1.3% of the house; among all-at-once
+agents, two GPT-6.3 Astra calls, one Neon call, two Opus 5.6 calls and three Sonnet 5.6 calls refactored, while none of
+Sonnet 5.5, Opus 5.5, Fable 5.2, GPT-6.2 Astra, DeepSeek flash or Helium removed more than 2.4%.
 In run 1, with no cost, GPT-6.2 Sol's first step removed 68% and 71% of the house. This matches what users report of GPT-6.2 Sol: it changes what
 it was not asked to change.
 
@@ -734,13 +809,71 @@ the all-at-once houses.
   refactored 35% and 38%, both leaving 0 corridor rooms. The incremental house ended with 72 corridor rooms against 0
   and 70 for the all-at-once houses.
 
-9. The 5×5 result. On the 5×5 grid, with hallways, cost and no reorganise, houses built step by step ended worse than
-planned ones. Run 5 has the same conditions at 100 rooms. With Sonnet the two houses showed no difference. With GPT-6.2 Sol the difference was at most one corridor room: its
-houses ended with 0 or 1 either way. With GPT-6.2 Astra the house built step by step ended between the two built all
-at once. With Opus,
-with GPT-6.3 Astra, and with DeepSeek flash in one of its two houses, the house built step by step ended with more corridor rooms than the
-houses built all at once, as on the 5×5 grid. These are single chains: they show that the 5×5 result can happen at 100
-rooms, not how often it does.
+9. Claude Sonnet 5.6 (medium effort, house 1, chain 37). Unlike Sonnet 5.5, it refactors once at the start when left to
+itself and when asked to reorganise with a cost, but many of its replies wrapped the script in a code block and were
+rejected (producing no valid `all00` in runs 1, 4 or 5), and its reorganise-only chain was given up at step 6 after
+twelve failed tries across two rounds (kept in `runs_100_rooms_refactor/removed/`). With the cost alone its steps do not
+refactor, yet it still builds hallways and keeps corridor rooms near the seed count.
+- Run 1 (no cost, no reorganise): step 1 refactored 69%; no later step and none of the 23 valid all-at-once calls
+  refactored 10% or more (`all00` failed all three tries). Step 30 and `all15` both ended with 0 corridor rooms.
+- Run 3 (no cost, reorganise, steps only): steps 1 and 2 refactored 67% and 77%, and the chain stopped at step 6 after
+  repeated code-block rejections (five valid steps, 12 failed tries).
+- Run 4 (cost, reorganise): step 1 refactored 36%, leaving 0 corridor rooms at step 30; 11 of 29 all-at-once calls
+  succeeded (28 failed tries), none refactoring 10% or more.
+- Run 5 (cost, no reorganise): no step refactored (at most 1.3%), ending with 44 corridor rooms; 11 of 29 all-at-once
+  calls succeeded (19 failed tries), three of them refactoring 37–40%.
+
+10. Claude Opus 5.6 (medium effort, house 1, chain 41). Like Opus 5.5, it refactors once at the start when left to
+itself and when asked to reorganise with a cost, and keeps refactoring when asked to reorganise without a cost. With the
+cost alone its steps stop refactoring, though unlike Opus 5.5 it still adds hallways: its incremental house kept
+corridor rooms near the seed count (45 against 46 from the seed and 44 from step 15, while two all-at-once calls
+refactored 11–13% and cut them to 32), but ended noticeably worse than building all at once from the seed on walking
+distance (14.40 against 10.43), compactness (22 against 4) and privacy order (0.0026 against 0.0000).
+- Run 1 (no cost, no reorganise): step 1 refactored 48% and `all00` 43%; no later call refactored 10% or more. All its
+  final houses have 0 corridor rooms.
+- Run 3 (no cost, reorganise, 30 steps only): 4 of 30 steps refactored 10% or more (steps 1, 12, 15 and 18: 71%, 24%,
+  31% and 22%), ending with 0 corridor rooms.
+- Run 4 (cost, reorganise, 30 steps only): step 1 refactored 43%; no later step refactored 10% or more, ending with 0
+  corridor rooms.
+- Run 5 (cost, no reorganise): no step refactored (at most 1.3%); two all-at-once calls refactored 11–13%. The
+  incremental house ended with 45 corridor rooms (walking distance 14.40, compactness 22) against 46 from the seed
+  (walking distance 10.43, compactness 4) and 44 from step 15.
+
+11. Gemini 4 Neon (medium effort, house 1, chain 29, through Antigravity CLI). Left to itself it refactors more often
+than Opus or GPT-6.3 Astra, rebuilding early and several times more as the house grows. Asked to reorganise, it
+refactors in more than half of its steps. A cost on every command trims that to two step refactors and one all-at-once
+refactor. With the cost alone its steps stop removing rooms altogether, and the incremental house ends with more
+corridor rooms than the all-at-once house from the seed.
+- Run 1 (no cost, no reorganise): 5 of 30 steps (steps 1, 4, 5, 6 and 30: 72%, 16%, 36%, 60% and 12%) and 8 of 29
+  all-at-once calls (up to 71% at `all00`) refactored 10% or more. All its final houses have 0 corridor rooms.
+- Run 3 (no cost, reorganise, 30 steps only): 16 of 30 steps refactored 10% or more (up to 69% at step 6), ending with 0
+  corridor rooms.
+- Run 4 (cost, reorganise): 2 of 30 steps (step 1 at 36% and step 22 at 27%) and 1 of 29 all-at-once calls (`all00` at
+  35%) refactored 10% or more. All its final houses have 0 corridor rooms.
+- Run 5 (cost, no reorganise): no step removed a room; one all-at-once call refactored (`all02`, 34%). The incremental
+  house ended with 62 corridor rooms against 44 from the seed and 63 from step 15.
+
+12. Gemini Helium (medium effort, house 1, chain 33, through Antigravity CLI). Like Sonnet 5.5, it never removes a room
+unless asked to reorganise. Asked to reorganise, it refactors several times without a cost and once at the start even
+with a cost (unlike Sonnet 5.5, which stopped refactoring when cost was added).
+- Run 1 (no cost, no reorganise): no call removed a room. The incremental house ended with 65 corridor rooms against 45
+  from the seed and 66 from step 15.
+- Run 3 (no cost, reorganise): 6 of 30 steps (up to 72%) and 4 of 29 all-at-once calls (up to 72%) refactored 10% or
+  more. All its final houses have 0 corridor rooms.
+- Run 4 (cost, reorganise): step 1 refactored 39% and `all00` 36%; no later call refactored 10% or more. All its final
+  houses have 0 corridor rooms.
+- Run 5 (cost, no reorganise): no call removed a room or built a hallway. The incremental house ended with 62 corridor
+  rooms against 70 from the seed and 63 from step 15.
+
+13. The 5×5 result. On the 5×5 grid, with hallways, cost and no reorganise, houses built step by step ended worse than
+planned ones. Run 5 has the same conditions at 100 rooms. With Sonnet 5.5 the two houses showed no difference. With
+GPT-6.2 Sol the difference was at most one corridor room: its houses ended with 0 or 1 either way. With GPT-6.2 Astra
+the house built step by step ended between the two built all at once. With Helium the step-by-step house ended with
+fewer corridor rooms than the house built all at once from the seed (62 against 70). With Opus 5.5, with GPT-6.3 Astra,
+with Gemini 4 Neon, and with DeepSeek flash in one of its two houses, the house built step by step ended with more
+corridor rooms than the house built all at once from the seed, as on the 5×5 grid; with Opus 5.6 corridor rooms stayed
+close (45 against 46), while walking distance and compactness were worse step by step. These are single chains: they
+show that the 5×5 result can happen at 100 rooms, not how often it does.
 
 ## Appendix A. Run 1, step by step
 
@@ -786,7 +919,8 @@ same effort. A dash means no completed chain for that model and effort in the co
 Input includes cache reads and writes where reported. For Codex, the reported input
 total already includes cached tokens. For Claude Code, the table sums input, cache
 writes and cache reads. The DeepSeek adapter already adds cache writes to its input
-count, so the table adds cache reads. GPT-6 Luna uses the input and output totals from
+count, and the Antigravity CLI reports cache reads separately without cache writes, so the table adds cache reads for
+both. GPT-6 Luna uses the input and output totals from
 the last complete Copilot accounting snapshot in each attempt's raw usage events.
 Output uses each harness's reported total. Thinking tokens are already part of output
 where the harness reports them separately.

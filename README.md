@@ -103,32 +103,32 @@ agent call.
 The code, analysis plan and data folder of each run are listed in
 [running the experiment](docs/running-the-experiment.md#the-runs-in-the-report).
 
-Five later runs ask the same question with houses of 70 rooms grown to 100 on a 15×15 grid, from four seed houses ([the
-second report](REPORT_100_rooms.md)): with hallways, without hallways, with a request to reorganise the house before
-adding to it, with that request and a cost on every command, and with the cost alone. Claude Sonnet 5.5 refactored only
-when asked to reorganise. If every command also had a cost, it stopped refactoring and only added rooms to the house it
-was given, the cheapest way. Asked to reorganise, DeepSeek flash refactored far more than Sonnet, both step by step and
-all at once. A cost on every command made it refactor less, but DeepSeek flash did not stop refactoring. DeepSeek V4
-Pro, tried on one house in the run that asked agents to reorganise, refactored in most calls; on that house, building
-one room at a time ended worse than building all at once. Claude Opus 5.5, left to itself, refactored once at the start
-and then built on what it had. Asked to reorganise, it kept refactoring as the house grew. With a cost on every command
-as well, it went back to refactoring once. With the cost and no request to reorganise, it did not refactor at all.
-Claude Fable 5.2, left to itself, refactored one of its two houses early and then built on it. In the other house it
-never refactored when adding one room, and refactored when adding all the rooms at once only while the house was still
-close to the seed. Asked to reorganise, Fable refactored a few times. A cost on every command as well made it refactor
-more often, not less, when it added all the rooms at once. With the cost alone it did not refactor. GPT-6.2 Sol
-refactored at the start of every run, even with the cost alone, the one condition that stopped every other model
-refactoring step by step. Asked to reorganise, it kept refactoring as the house grew, with a cost or without. GPT-6.2
-Astra, like Opus, refactored once at the start and then built on what it had. With the cost alone it did not refactor.
-GPT-6.3 Astra, left to itself, refactored at the start and once more as the house grew. Asked to reorganise, it kept
-refactoring, more often when adding all the rooms at once. With a cost on every command as well, it went back to
-refactoring once. With the cost alone, its steps did not refactor, but two of its all-at-once agents did. In most runs
-it made no clear difference whether the rooms were added one at a time or all at once. The exceptions were one of
-Fable's two houses in run 1, DeepSeek V4 Pro's one house in the reorganise run, and the run with a cost and no request
-to reorganise, the same conditions in which the small grid showed a difference. In that run, Opus's house ended with
-more corridor rooms when built one room at a time than when built all at once. So did one of DeepSeek flash's two
-houses. So did GPT-6.3 Astra's house. Sonnet's houses did not. GPT-6.2 Sol's houses ended with no corridor rooms or one,
-however they were built. GPT-6.2 Astra's house built step by step ended between its two houses built all at once.
+Five later runs ask the same question with houses of 70 rooms grown to 100 on a 15×15 grid, from four seed houses
+across 13 models ([the second report](REPORT_100_rooms.md)): with hallways, without hallways, with a request to
+reorganise the house before adding to it, with that request and a cost on every command, and with the cost alone.
+
+Refactoring propensity turned out to be a model-specific prior, not a universal habit:
+
+- **Local unless asked** (*Claude Sonnet 5.5, Gemini Helium*): never refactored on their own or under cost alone;
+  refactored only when explicitly asked to reorganise (adding a cost stopped Sonnet 5.5 again, though Helium still
+  refactored once at the start).
+- **Refactor when free, stop when priced** (*Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6, GPT-6.2 Astra,
+  GPT-6.3 Astra, Gemini 4 Neon, DeepSeek flash*): refactored at the start (or several times, in Neon and DeepSeek) when
+  edits were free, refactored more when asked to reorganise, and dropped back to one or two refactors when a cost was
+  added; under cost alone without a reorganise request, every one of them stopped refactoring in incremental steps.
+  *(Claude Fable 5.2 split by seed house when free and also stopped under cost alone; GPT-6 Luna refactored badly grown
+  houses without hallways in run 2; DeepSeek V4 Pro refactored heavily in run 3.)*
+- **Refactor even when priced** (*GPT-6.2 Sol*): the lone model that refactored at the start of every run, even under
+  cost alone, ending with 0 or 1 corridor rooms however it was built.
+
+When edits were free, building one room at a time rarely ended worse than building all at once — the exceptions were
+the models that never refactored on their own (*Sonnet 5.5*, *Helium*, and one of *Fable*'s two houses in run 1) and
+*DeepSeek V4 Pro* in run 3. Under cost alone without a reorganise request (the same conditions that showed a gap on the
+5×5 grid), the gap reappeared across multiple families: incremental steps ended worse than building all at once from the
+seed on corridor rooms for *Opus 5.5*, *GPT-6.3 Astra*, *Neon*, and one of *DeepSeek flash*'s houses, and worse on
+walking distance and compactness for *Opus 5.6* (whose corridor rooms stayed near the seed either way). *Sonnet 5.5*
+and *GPT-6.2 Sol* showed no clear gap, *GPT-6.2 Astra* ended between its two all-at-once houses, and *Helium* ended with
+fewer corridor rooms step by step than from the seed (62 against 70).
 
 ## Repository
 
