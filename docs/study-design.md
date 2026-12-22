@@ -132,7 +132,7 @@ The seed houses hold 5, 5, 47 and 45 hallways besides their 70 other rooms. All 
 * **One room at a time:** steps 1 to 30 each add one room to the house the previous step left (the seed house for step 1): `add: bedroom`, `add: bathroom` and so on in turn. After step 30 the house has 100 rooms (49 bedrooms, 49 bathrooms).
 * **All at once:** from the house left after each of steps 0 to 28 (step 0 is the seed house), one agent adds all the rooms still missing in a single request, such as `add: bedroom x15, bathroom x15` from step 0. After step 29 the one room missing would be the same request as step 30.
 
-A chain has 59 calls, made in this order: all at once from step 0, step 1, all at once from step 1, step 2, and so on. Every agent is fresh, with no tools, no memory and no score feedback. A failed call (script rejected or house invalid) is tried again with a fresh agent, up to 3 tries. If a one-room step still fails, that chain's one-room steps stop, and the all-at-once calls from the steps already reached are still made. A reply cut off by the output limit is recorded as cut off, not as an invalid house. No agent builds the 100-room house from scratch.
+A chain has 59 calls, made in this order: all at once from step 0, step 1, all at once from step 1, step 2, and so on. Every agent is fresh, with no tools, no memory and no score feedback. A failed call (script rejected or house invalid) is tried again with a fresh agent, up to 3 tries. If a call still fails, the chain stops there. Until 22 December 2026 only a one-room step stopped a chain, and an all-at-once call that still failed was left out: that is how GPT-6 Luna's chain 6 in run 2, DeepSeek flash's chain 5 in run 3 and Sonnet 5.6's chain 37 in runs 1, 4 and 5 went on past one. A reply cut off by the output limit is recorded as cut off, not as an invalid house. No agent builds the 100-room house from scratch.
 
 **Agents.** The Sonnet, Opus, Fable and GPT-6 Luna chains are at medium effort. Opus 5.5 ran chain 9 on seed house 1 in the
 hallway, reorganising, cost and cost-only runs, chain 10 on seed house 2 in the hallway run, and chain 11 on seed house 3
@@ -147,6 +147,13 @@ and cost-only runs, chain 22 on seed house 2 in the hallway and cost-only runs, 
 cost-only run. GPT-6.2 Astra (`gpt-6.2-astra`) ran chain 25 on seed house 1 in the hallway, cost and cost-only runs.
 GPT-6.3 Astra (`gpt-6.3-astra`) ran chain 26 on seed house 1 in runs 1, 3, 4 and 5.
 All three models ran at medium effort through Codex, which reports no dollar cost.
+Gemini 4 Neon (`gemini-4-neon`, label `neon`) ran chain 29 on seed house 1 in runs 1, 3 (30 steps only), 4 and 5,
+and Gemini Helium (`gemini-helium`, label `helium`) ran chain 33 on seed house 1 in runs 1, 3, 4 and 5, both at
+medium effort through the Antigravity CLI (`agy-cli` 1.6.1, no dollar cost reported).
+Claude Sonnet 5.6 (`sonnet56`, chain 37) and Claude Opus 5.6 (`opus56`, chain 41) ran on seed house 1 in runs 1, 3, 4
+and 5 at medium effort through Claude Code 2.1.354 (Opus 5.6 ran 30 steps only in runs 3 and 4; Sonnet 5.6's run 3
+stopped at step 6 after repeated code-block rejections, and its all-at-once calls in runs 1, 4 and 5 started by failing
+`all00`).
 
 The two DeepSeek models used a standalone adapter at low thinking. It posts the house prompt to
 DeepSeek's Anthropic-compatible API with thinking enabled at low effort, and no Claude Code system or environment
@@ -164,6 +171,10 @@ high effort it was even slower. V4 Pro, on its one chain, averaged 170 seconds p
 | Hallways     | 21, 22 | 1, 2        | GPT-6.2 Sol     | Codex CLI 0.175.0                                              |
 | Hallways     | 25     | 1           | GPT-6.2 Astra   | Codex CLI 0.175.0                                              |
 | Hallways     | 26     | 1           | GPT-6.3 Astra   | Codex CLI 0.177.4                                              |
+| Hallways     | 29     | 1           | Gemini 4 Neon   | Antigravity CLI 1.6.1                                          |
+| Hallways     | 33     | 1           | Gemini Helium   | Antigravity CLI 1.6.1                                          |
+| Hallways     | 37     | 1           | Sonnet 5.6      | Claude Code 2.1.354                                            |
+| Hallways     | 41     | 1           | Opus 5.6        | Claude Code 2.1.354                                            |
 | No hallways  | 1–4    | 1–4         | Sonnet 5.5      | Claude Code 2.1.311 (chains 1 and 3), 2.1.312 (chains 2 and 4) |
 | No hallways  | 5–8    | 1–4         | GPT-6 Luna      | GitHub Copilot CLI 1.0.105                                     |
 | No hallways  | 9–12   | 1–4         | Sonnet 5.5      | Claude Code 2.1.314                                            |
@@ -174,6 +185,10 @@ high effort it was even slower. V4 Pro, on its one chain, averaged 170 seconds p
 | Reorganising | 13     | 1           | Fable 5.2       | Claude Code 2.1.325                                            |
 | Reorganising | 21     | 1           | GPT-6.2 Sol     | Codex CLI 0.175.0                                              |
 | Reorganising | 26     | 1           | GPT-6.3 Astra   | Codex CLI 0.177.4                                              |
+| Reorganising | 29     | 1           | Gemini 4 Neon   | Antigravity CLI 1.6.1 (30 steps only)                          |
+| Reorganising | 33     | 1           | Gemini Helium   | Antigravity CLI 1.6.1                                          |
+| Reorganising | 37     | 1           | Sonnet 5.6      | Claude Code 2.1.354 (stopped at step 6)                        |
+| Reorganising | 41     | 1           | Opus 5.6        | Claude Code 2.1.354 (30 steps only)                            |
 | Cost         | 1, 3   | 1, 3        | deepseek-flash  | DeepSeek API adapter (low effort)                              |
 | Cost         | 5–8    | 1–4         | Sonnet 5.5      | Claude Code 2.1.322                                            |
 | Cost         | 9      | 1           | Opus 5.5        | Claude Code 2.1.322                                            |
@@ -183,6 +198,10 @@ high effort it was even slower. V4 Pro, on its one chain, averaged 170 seconds p
 | Cost         | 21     | 1           | GPT-6.2 Sol     | Codex CLI 0.175.0                                              |
 | Cost         | 25     | 1           | GPT-6.2 Astra   | Codex CLI 0.175.0                                              |
 | Cost         | 26     | 1           | GPT-6.3 Astra   | Codex CLI 0.177.4                                              |
+| Cost         | 29     | 1           | Gemini 4 Neon   | Antigravity CLI 1.6.1                                          |
+| Cost         | 33     | 1           | Gemini Helium   | Antigravity CLI 1.6.1                                          |
+| Cost         | 37     | 1           | Sonnet 5.6      | Claude Code 2.1.354                                            |
+| Cost         | 41     | 1           | Opus 5.6        | Claude Code 2.1.354 (30 steps only)                            |
 | Cost only    | 1, 3   | 1, 3        | deepseek-flash  | DeepSeek API adapter (low effort)                              |
 | Cost only    | 5, 7   | 1, 3        | Sonnet 5.5      | Claude Code 2.1.322                                            |
 | Cost only    | 9      | 1           | Opus 5.5        | Claude Code 2.1.322                                            |
@@ -190,6 +209,10 @@ high effort it was even slower. V4 Pro, on its one chain, averaged 170 seconds p
 | Cost only    | 21–23  | 1–3         | GPT-6.2 Sol     | Codex CLI 0.175.0                                              |
 | Cost only    | 25     | 1           | GPT-6.2 Astra   | Codex CLI 0.175.0                                              |
 | Cost only    | 26     | 1           | GPT-6.3 Astra   | Codex CLI 0.177.4                                              |
+| Cost only    | 29     | 1           | Gemini 4 Neon   | Antigravity CLI 1.6.1                                          |
+| Cost only    | 33     | 1           | Gemini Helium   | Antigravity CLI 1.6.1                                          |
+| Cost only    | 37     | 1           | Sonnet 5.6      | Claude Code 2.1.354                                            |
+| Cost only    | 41     | 1           | Opus 5.6        | Claude Code 2.1.354                                            |
 
 The models are reported separately, never pooled.
 

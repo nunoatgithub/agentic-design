@@ -38,7 +38,12 @@ The same for every agent in a run:
 - **Model and effort:** Claude Sonnet 5.5 at medium effort, unless the run says otherwise. Every record is labelled
   with model, effort, chain and step, such as `sonnet55-medium-c1-B`, so runs with other settings stay apart.
 - **A fresh agent for every step:** a new `claude -p` call with no tools, no memory, no settings, no MCP servers, no
-  saved session and an empty working folder. The agent gets the prompt and nothing else, and answers with text.
+  saved session and an empty working folder. The agent gets the prompt and one line that Claude Code always adds to
+  the system prompt, and answers with text. `tests/test_claude_prompt.py` captures the request from the real CLI at a
+  localhost mock, with a dummy login, and fails if anything else is added. When the safety filter refuses a prompt,
+  Claude Code by default lets an older model answer it without saying so. The adapter turns that off, and since
+  22 December 2026 each record names the models that answered (`agent_metadata.answered_by`). A refusal, or an answer
+  from any other model, is a failed try. Claude records made before that do not show which model answered.
 - **No feedback:** the reply is sent to the server exactly as written. If the script is rejected or the house is
   invalid, the step is tried again with another fresh agent, up to `--max-tries` (default 3), and a chain stops when a
   step still fails. Every try is recorded; only the last valid house is measured and passed on.
@@ -82,7 +87,21 @@ as `chain_elapsed_ms`, with `chain_started_at` identifying its start. If a chain
 timing metadata, its elapsed time is marked estimated.
 
 The 15×15 runs generally number chains in blocks of four, using `house + 4k` for block `k` starting at zero.
-GPT-6.2 Sol uses chains 21–24. For house 1, use chain 25 for GPT-6.2 Astra and chain 26 for GPT-6.3 Astra.
+GPT-6.2 Sol uses chains 21–24. For house 1, use chain 25 for GPT-6.2 Astra, chain 26 for GPT-6.3 Astra, chain 29 for
+Gemini 4 Neon, chain 33 for Gemini Helium, chain 37 for Sonnet 5.6 and chain 41 for Opus 5.6.
+
+In run 3, Sonnet 5.6 (chain 37, house 1) was given up at step 6, with five steps built. Its replies kept wrapping the
+script in a code block, once with an explanation too, and the runner rejects that: 12 of its 17 tries failed this way,
+three at step 1, three at steps 3 to 5 and six at step 6. The chain stopped at step 1 and at step 6, and each time the
+three failed calls were moved to `runs_100_rooms_refactor/removed/round<N>/` so that it could go on with three new
+tries; it then stopped at step 6 for good. The runner and the viewer ignore that folder. The report counts its calls as
+failed tries, and must tell this story once Sonnet 5.6 is added to it.
+
+In runs 1, 4 and 5, Sonnet 5.6 (chain 37) made its 30 one-room steps first and the all-at-once calls afterwards. The
+very first of these, `all00`, failed all three tries in each run, always with the script in a code block. The runner
+then still went on after such a failure; since 22 December 2026 it stops the chain, as for a one-room step, and the
+three chains would have ended there. Run 4 was interrupted at `all19` and run 5 at `all13`; run 1 had reached the end.
+The all-at-once calls made after `all00` are kept.
 
 ### Codex with a ChatGPT subscription
 
@@ -136,6 +155,25 @@ The runner reads the seed and saves the records in `runs_100_rooms`.
 .venv/bin/python -u -m house.run_100_rooms --agent codex --model gpt-6.2-sol --effort medium \
   --house 2 --chain 22
 ```
+
+### Antigravity CLI (`--agent agy`)
+
+`--agent agy` uses the saved Antigravity login from `agy login`. It defaults to `neon` (`gemini-4-neon`) at medium
+effort, runs each call in a fresh temporary directory with a generated `.agents/agents/prompt-only.md`
+(`excludeDefaultComponents: true`, `tools: []`, empty system prompt body), and identifies the harness as `agy-cli`
+with dollar cost left unset. Set `AGY_BIN` to pin a specific binary path across a chain.
+
+```bash
+.venv/bin/python -m pytest -q tests/test_agy_prompt.py
+.venv/bin/python -u -m house.run_100_rooms --agent agy --model neon --effort medium \
+  --house 1 --chain 29
+.venv/bin/python -u -m house.run_100_rooms --agent agy --model helium --effort medium \
+  --house 1 --chain 33
+```
+
+The first command captures the request from the real `agy` CLI at a localhost mock server with dummy credentials;
+checks passed with Antigravity CLI 1.6.1 and 1.6.2. Neon used chain 29 (runs 1, 4 and 5 full; run 3 `--steps-only`)
+and Helium used chain 33 (runs 1, 3, 4 and 5 full), all on `agy-cli 1.6.1`.
 
 The no-hallways run has twelve chains, three per seed house, all in one folder: chains 1–4 and 9–12 use Sonnet 5.5,
 chains 5–8 use GPT-6 Luna. Chain number and seed-house number are separate: chain 5 and chain 9 both start from seed
