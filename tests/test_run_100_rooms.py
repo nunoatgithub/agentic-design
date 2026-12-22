@@ -66,12 +66,12 @@ def test_a_chain_alternates_one_room_steps_with_requests_for_every_room_still_mi
     assert request(Call("all", 28), added) == "add: bedroom, bathroom"
 
 
-def test_the_next_call_skips_valid_calls_and_failed_requests_for_all_rooms_but_stops_at_a_failed_step():
+def test_the_next_call_skips_valid_calls_and_stops_at_a_call_that_failed_every_try():
     all00, step01, all01 = (label(1, c) for c in calls()[:3])
     assert next_call([], 1) == (Call("all", 0), 1)
     assert next_call([record(all00, valid=False)], 1) == (Call("all", 0), 2)
-    assert next_call([record(all00, valid=False)] * 3, 1) == (Call("step", 1), 1)
-    assert next_call([record(all00), record(step01), *[record(all01, valid=False)] * 3], 1) == (Call("step", 2), 1)
+    assert next_call([record(all00, valid=False)] * 3, 1) is None
+    assert next_call([record(all00), record(step01), *[record(all01, valid=False)] * 3], 1) is None
     assert next_call([record(all00), *[record(step01, valid=False)] * 3], 1) is None
 
 
@@ -147,11 +147,11 @@ def test_codex_cli_caps_attempts_and_resumes_with_the_existing_records(runs_dir,
     assert len(load_runs(canonical)) == 2
     assert run_100_rooms.main(args) == 0
     records = load_runs(canonical)
-    assert len(records) == 4
+    assert len(records) == 3                # the third failed try ends the chain
     assert all(r["label"].startswith("gpt62sol-medium-h1-c21-") for r in records)
-    assert [record["agent_cli"] for record in records] == ["codex-cli"] * 4
-    assert [record["label"].rsplit("-", 1)[1] for record in records] == ["all00", "all00", "all00", "step01"]
-    assert seen == [("gpt-6.2-sol", "medium")] * 4
+    assert [record["agent_cli"] for record in records] == ["codex-cli"] * 3
+    assert [record["label"].rsplit("-", 1)[1] for record in records] == ["all00", "all00", "all00"]
+    assert seen == [("gpt-6.2-sol", "medium")] * 3
 
 
 def test_a_reply_cut_off_by_the_output_limit_is_recorded_as_cut_off_not_as_an_invalid_house(runs_dir):
@@ -239,7 +239,7 @@ def test_the_cost_prompt_stays_on_after_a_call_that_reports_no_cost(runs_dir):
     reply = Reply("", {"output_tokens": 0, "cost_usd": 0.0}, cut_off=True)
     run_next_chain(runs_dir, lambda prompt: prompts.append(prompt) or reply, "1.0",
                    log=lambda line: None, house=1, cost=True)
-    assert len(prompts) == 6
+    assert len(prompts) == 3
     assert all("COST\nEvery command costs something" in prompt for prompt in prompts)
 
 
@@ -262,3 +262,34 @@ def test_an_additional_model_chain_keeps_its_seed_and_label_separate(runs_dir):
     assert saved["agent_cli"] == "github-copilot-cli"
     assert saved["agent_version"] == "Copilot CLI 1.0"
     assert next_call(load_runs(runs_dir), 1, chain=5, model="gpt6luna") == (Call("all", 0), 1)
+
+
+def test_agy_cli_dispatches_and_records_metadata(runs_dir, monkeypatch):
+    calls_seen = []
+
+    def fake_ask(prompt, model_id, effort):
+        calls_seen.append((model_id, effort))
+        return Reply("room R5 bedroom B2\ndoor B1|B2", USAGE)
+
+    monkeypatch.setattr(run_100_rooms, "ask_agy", fake_ask)
+    monkeypatch.setattr(run_100_rooms, "agy_cli_version", lambda: "1.6.1")
+
+    rc = run_100_rooms.main([
+        "--runs", str(runs_dir),
+        "--agent", "agy",
+        "--model", "neon",
+        "--effort", "medium",
+        "--house", "1",
+        "--chain", "29",
+        "--steps-only",
+        "--max-calls", "1",
+    ])
+    assert rc == 0
+    assert calls_seen == [("gemini-4-neon", "medium")]
+    saved = load_runs(runs_dir)
+    assert len(saved) == 1
+    assert saved[0]["label"] == "neon-medium-h1-c29-step01"
+    assert saved[0]["model"] == "gemini-4-neon"
+    assert saved[0]["model_label"] == "neon"
+    assert saved[0]["agent_cli"] == "agy-cli"
+    assert saved[0]["agent_version"] == "1.6.1"

@@ -271,14 +271,15 @@ def test_claude_output_gives_text_and_token_usage():
     from house.run_agents import parse_claude_output
     stdout = json.dumps({
         "is_error": False, "result": "room R1 living room A1", "total_cost_usd": 0.0123, "duration_ms": 4000,
+        "modelUsage": {"claude-sonnet-5-6": {}},
         "usage": {"input_tokens": 2, "cache_creation_input_tokens": 600, "cache_read_input_tokens": 100,
                   "output_tokens": 50, "output_tokens_details": {"thinking_tokens": 30}}})
-    reply = parse_claude_output(stdout)
+    reply = parse_claude_output(stdout, "claude-sonnet-5-6")
     assert reply.text == "room R1 living room A1"
     assert reply.usage == {"input_tokens": 2, "cache_creation_input_tokens": 600, "cache_read_input_tokens": 100,
                            "output_tokens": 50, "thinking_tokens": 30, "cost_usd": 0.0123, "duration_ms": 4000}
     with pytest.raises(RuntimeError):
-        parse_claude_output(json.dumps({"is_error": True, "result": "Not logged in"}))
+        parse_claude_output(json.dumps({"is_error": True, "result": "Not logged in"}), "claude-sonnet-5-6")
 
 
 def test_usage_is_saved_in_the_run_record_and_reported(setup):

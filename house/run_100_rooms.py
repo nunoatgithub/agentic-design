@@ -24,7 +24,7 @@ With --refactor the prompt asks every agent, just before the request, to reorgan
 With --cost the prompt prices every command, as in the priced 5x5 runs; with --refactor too, it asks both.
 
 A failed call (script rejected, house invalid, reply cut off) is tried again with a fresh agent, up to 3 tries.
-If a one-room step still fails, the chain stops there. Every call of a chain must use the same CLI version.
+If it still fails, the chain stops there. Every call of a chain must use the same CLI version.
 """
 from __future__ import annotations
 
@@ -38,6 +38,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, List, Optional, Sequence, Tuple
 
+from .agy_agent import DEFAULT_MODEL as AGY_MODEL, MODEL_IDS as AGY_MODEL_IDS, agy_cli_version, ask_agy
 from .codex_agent import DEFAULT_MODEL as CODEX_MODEL, ask_codex, check_codex_chatgpt_login, codex_cli_version
 from .experiment import EFFORT, MODEL, load_runs
 from .copilot_agent import ask_copilot, copilot_cli_version
@@ -124,8 +125,7 @@ def next_call(runs: Sequence[dict], house: int, chain: Optional[int] = None, mod
         tries = sum(r["label"] == name for r in runs)
         if tries < MAX_TRIES:
             return call, tries + 1
-        if call.kind == "step":
-            return None                     # a one-room step that still fails ends the chain
+        return None                         # a call that still fails ends the chain
     return None
 
 
@@ -158,8 +158,9 @@ def make_call(runs_dir: Path, house: int, call: Call, ask: Callable[[str], Reply
     reply = ask(build_prompt(layout_text, wanted, template=template))
     call_duration_ms = round((time.monotonic() - call_started) * 1000)
     start = parse_layout(layout_text)
-    if reply.cut_off:
-        result = RunResult(start, False, [ScriptError(0, "", (reply.metadata or {}).get("failure", "the reply was cut off by the output limit"))])
+    failure = (reply.metadata or {}).get("failure")         # refused, or answered by another model
+    if reply.cut_off or failure:
+        result = RunResult(start, False, [ScriptError(0, "", failure or "the reply was cut off by the output limit")])
     else:
         result = run_script(reply.text, start, wanted, hallways=hallways)
     run_id = next_run_id(runs_dir)
@@ -184,6 +185,9 @@ def make_call(runs_dir: Path, house: int, call: Call, ask: Callable[[str], Reply
 def outcome(record: dict) -> str:
     if record["cut_off"]:
         return "reply CUT OFF"
+    failure = (record.get("agent_metadata") or {}).get("failure")
+    if failure:
+        return "reply FAILED: " + failure
     if not record["accepted"]:
         return "script REJECTED"
     if not record["valid"]:
@@ -259,10 +263,10 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--chain", type=int, help="chain number (defaults to the house number)")
     parser.add_argument("--steps-only", action="store_true", help="make only the one-room calls (step01 through step30)")
     parser.add_argument("--max-calls", type=int, help="pause after this many attempts, including retries")
-    parser.add_argument("--agent", choices=("claude", "copilot", "deepseek", "codex"), default="claude",
-                        help="harness to use (Codex uses the saved ChatGPT login)")
+    parser.add_argument("--agent", choices=("claude", "copilot", "deepseek", "codex", "agy"), default="claude",
+                        help="harness to use (Codex uses the saved ChatGPT login; agy uses the saved Antigravity login)")
     parser.add_argument("--model", help="model, by name or ID (Claude: sonnet55; DeepSeek: deepseek-flash; "
-                        "Copilot: gpt-6-luna; Codex: gpt-6.2-sol)")
+                        "Copilot: gpt-6-luna; Codex: gpt-6.2-sol; agy: neon)")
     parser.add_argument("--effort", default=EFFORT, help="reasoning effort (for --agent deepseek: DeepSeek's low, high or max)")
     args = parser.parse_args(argv)
     if args.chain is not None and args.house is None:
@@ -305,6 +309,22 @@ def main(argv: Sequence[str]) -> int:
         ask = lambda prompt: ask_codex(prompt, model_id, effort)
         version = codex_cli_version()
         agent_cli = "codex-cli"
+    elif args.agent == "agy":
+        by_id = {v: k for k, v in AGY_MODEL_IDS.items()}
+        if args.model in AGY_MODEL_IDS:
+            model_label, model_id = args.model, AGY_MODEL_IDS[args.model]
+        elif args.model:
+            model_label = by_id.get(args.model, re.sub(r"[^a-zA-Z0-9]+", "", args.model).lower())
+            model_id = args.model
+        else:
+            model_id = AGY_MODEL
+            model_label = by_id[AGY_MODEL]
+        condition = "runs_100_rooms_no_hallways" if args.no_hallways else default_runs
+        runs_dir = args.runs or Path(condition)
+        seed_dir = args.seed_runs or runs_dir
+        ask = lambda prompt: ask_agy(prompt, model_id, effort)
+        version = agy_cli_version()
+        agent_cli = "agy-cli"
     else:
         by_id = {v: k for k, v in MODEL_IDS.items()}
         if args.model in MODEL_IDS:                              # a model by its name, such as opus55
