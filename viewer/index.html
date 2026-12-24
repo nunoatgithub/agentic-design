@@ -350,8 +350,9 @@ $('tab').onclick = () => { const closed = $('trend').classList.toggle('closed');
 const fill = el => el.style.setProperty('--p', `${(el.value - el.min) / (el.max - el.min) * 100}%`);
 function label() { $('scrub').value = n; fill($('scrub')); $('pos').textContent = `${n} / ${MAX}`; gi = n; if (phase === 'LEFT' && (mode === 'all' || !playing)) ga = n; updateTrend(); }
 
-function load() {
-  token++; busy = false; stop(); index(); drawMode(); buildTrend(); ready = false; n = 0; phase = 'LEFT'; label();
+function load(step = 0) {
+  token++; busy = false; stop(); index(); drawMode(); buildTrend(); ready = false;
+  n = Math.min(step, MAX); phase = 'LEFT'; label();
   $('capL').innerHTML = '';
   $('L').src = `house.html?embed=1&house=${house}&chain=${encodeURIComponent(chain + '-step')}&data=${RUNS[runNo]}&t=${Date.now()}`;
 }
@@ -424,7 +425,7 @@ addEventListener('keydown', e => {
 addEventListener('message', e => {
   if (e.source !== $('L').contentWindow) return;
   const m = e.data || {};
-  if (m.ready) { ready = true; setStatic(0, true); }
+  if (m.ready) { ready = true; setStatic(n, true); }
   if ('gridOnly' in m) gridOnly = m.gridOnly; // the drawing's own switch, so later frames keep the view
   if (m.info) $('capL').innerHTML = `<b>${who}</b>${m.info.call === 'seed' ? 'seed house' : m.info.call} · ${m.info.rooms} rooms`
     + (m.info.scores ? METRICS.map(([k, name, dp]) => ` · <span class="muted">${name.toLowerCase()}</span> ${(+m.info.scores[k]).toFixed(dp)}`).join('') : ''); // the four scores of the house shown
@@ -484,7 +485,7 @@ function drawChains() {
       const b = document.createElement('button'); b.textContent = name; b.title = key;
       b.onclick = e => {
         e.stopPropagation();
-        chain = key; drawChains(); load();
+        chain = key; drawChains(); load(n);
         el.querySelector('.chain-toggle').focus();
       };
       tray.appendChild(b);

@@ -850,7 +850,7 @@ addEventListener('resize', () => {
   wake();
 });
 
-data = await (await fetch(EMBED && Q.get('data') || 'data.json', { cache: 'no-cache' })).json();
+data = await (await fetch(Q.get('data') || 'data.json', { cache: 'no-cache' })).json();
 $('source').textContent = `run folder: ${data.source}`;
 Object.keys(data.houses).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = `House ${k}`; $('house').appendChild(o); });
 const hb = $('houses');
@@ -860,8 +860,9 @@ Object.keys(data.houses).forEach(k => { const b = document.createElement('button
   b.onclick = () => { $('house').value = k; $('house').onchange({ target: $('house') }); };
   hb.appendChild(b); });
 markHouse = k => [...hb.children].forEach(b => b.classList.toggle('on', b.dataset.k === String(k)));
-const h0 = EMBED && Q.get('house') || Object.keys(data.houses)[0];
-loadHouse(h0, EMBED ? Q.get('chain') : undefined);
+const h0 = Object.hasOwn(data.houses, Q.get('house')) ? Q.get('house') : Object.keys(data.houses)[0];
+$('house').value = h0;
+loadHouse(h0, Q.get('chain'));
 markHouse(h0);
 let custom = false;
 if (EMBED) {
