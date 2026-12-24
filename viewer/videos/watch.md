@@ -21,14 +21,26 @@ Four incremental step-by-step growth trajectories of the same base house (house 
 ### Opus 5.5 medium 
 ![Opus 5.5 medium](./opus55.gif)
 
+### Opus 5.6 medium 
+![Opus 5.6 medium](./opus56.gif)
+
 ### Sonnet 5.5 medium
 ![Sonnet 5.5 medium](./sonnet55.gif)
+
+### Sonnet 5.6 medium
+![Sonnet 5.6 medium](./sonnet56.gif)
 
 ### Astra 6.2 medium
 ![Astra 6.2 medium](./astra62.gif)
 
 ### Sol 6.2 medium
 ![Sol 6.2 medium](./sol62.gif)
+
+### Gemini Neon medium
+![Gemini Neon medium](./neon.gif)
+
+### Gemini Helium medium
+![Gemini Helium medium](./helium.gif)
 
 ### Deepseek 4.1 flash low 
 ![Deepseek low](./deepseek.gif)
