@@ -18,16 +18,14 @@
   #top { position:fixed; left:50%; top:12px; transform:translateX(-50%); z-index:5; display:flex; flex-direction:row; align-items:center; gap:8px; max-width:calc(100vw - 24px); }
   #top .row { display:flex; flex-wrap:nowrap; justify-content:center; gap:6px; padding:5px 8px; flex:none; }
   #top .row button { padding:4px 12px; }
-  #chains { flex:0 1 auto; min-width:0; align-items:center; gap:0; }
-  #chains.open { gap:6px; }
+  #chains { position:relative; align-items:center; }
   #chains .chain-toggle { display:inline-flex; align-items:center; gap:6px; flex:none; }
   #chains .chain-toggle .chev { display:inline-block; font-size:10px; opacity:.85; transition:transform .2s ease; }
   #chains.open .chain-toggle .chev { transform:rotate(180deg); }
-  #chains .chain-tray { display:flex; flex-wrap:nowrap; align-items:center; gap:6px; max-width:0; opacity:0; overflow:hidden; pointer-events:none;
-    transition:max-width .24s ease, opacity .18s ease; scrollbar-width:none; -ms-overflow-style:none; }
-  #chains .chain-tray::-webkit-scrollbar { display:none; }
-  #chains.open .chain-tray { max-width:1400px; opacity:1; overflow-x:auto; pointer-events:auto; }
-  #chains .chain-tray button { flex:none; }
+  #chains .chain-tray { display:none; position:absolute; top:calc(100% + 6px); left:0; min-width:100%; box-sizing:border-box;
+    max-height:calc(100dvh - 72px); overflow-y:auto; flex-direction:column; gap:6px; padding:6px; }
+  #chains.open .chain-tray { display:flex; }
+  #chains .chain-tray button { flex:none; text-align:left; }
   #panes { position:fixed; inset:0; display:flex; }
   .pane { position:relative; flex:1; min-width:0; }
   .pane + .pane { border-left:1px solid rgba(0,0,0,.15); }
@@ -419,6 +417,7 @@ $('scrub').oninput = e => { stop(); setStatic(+e.target.value); };
 $('speed').oninput = () => { fill($('speed')); post('L', {}); };
 fill($('speed'));
 addEventListener('keydown', e => {
+  if ($('chains').contains(e.target)) return;
   if (e.code === 'Space') { e.preventDefault(); play(); }
   else if (e.code === 'ArrowRight') forward(); else if (e.code === 'ArrowLeft') $('back').click();
 });
@@ -475,22 +474,31 @@ function drawChains() {
   toggle.className = 'chain-toggle on';
   toggle.title = others.length ? `${active[0]} (click to show ${others.length} more)` : active[0];
   toggle.setAttribute('aria-expanded', 'false');
-  toggle.innerHTML = others.length ? `<span>${active[1]}</span><span class="chev">▸</span>` : `<span>${active[1]}</span>`;
+  toggle.innerHTML = others.length ? `<span>${active[1]}</span><span class="chev">▾</span>` : `<span>${active[1]}</span>`;
   toggle.onclick = e => { e.stopPropagation(); if (others.length) setChainsOpen(!el.classList.contains('open')); };
   el.appendChild(toggle);
   if (others.length) {
     const tray = document.createElement('div');
-    tray.className = 'chain-tray';
-    tray.addEventListener('wheel', e => { if (tray.scrollWidth > tray.clientWidth) { e.preventDefault(); tray.scrollLeft += e.deltaY || e.deltaX; } }, { passive: false });
+    tray.className = 'chain-tray panel';
     for (const [key, name] of others) {
       const b = document.createElement('button'); b.textContent = name; b.title = key;
-      b.onclick = e => { e.stopPropagation(); chain = key; drawChains(); load(); }; tray.appendChild(b);
+      b.onclick = e => {
+        e.stopPropagation();
+        chain = key; drawChains(); load();
+        el.querySelector('.chain-toggle').focus();
+      };
+      tray.appendChild(b);
     }
     el.appendChild(tray);
   }
 }
 document.addEventListener('click', e => { if (!$('chains').contains(e.target)) setChainsOpen(false); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') setChainsOpen(false); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const el = $('chains');
+  if (el.contains(document.activeElement)) el.querySelector('.chain-toggle').focus();
+  setChainsOpen(false);
+});
 function drawHouses() {
   $('houses').innerHTML = '';
   for (const k of Object.keys(data.houses)) {
